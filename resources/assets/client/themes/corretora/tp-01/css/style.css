@@ -254,69 +254,6 @@ a {
     top: 10px;
     left: 10px;
 }
-.featured-banner__card{
-    overflow:hidden;
-    min-height:280px;
-    text-decoration:none;
-}
-
-.featured-banner__image{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    transition:.8s;
-}
-
-/* Overlay */
-
-.featured-banner__overlay{
-    position:absolute;
-    inset:0;
-    z-index:2;
-    padding:45px;
-    background:
-    linear-gradient(
-        90deg,
-        rgba(25,170,210,.95) 0%,
-        rgba(25,170,210,.85) 30%,
-        rgba(25,170,210,.45) 55%,
-        rgba(0,0,0,0) 80%
-    );
-}
-.featured-banner__overlay::before{
-    content:'';
-    position:absolute;
-    inset:0;
-    background:
-        radial-gradient(circle at left,var(--green-color),transparent 45%);
-    pointer-events:none;
-}
-
-.featured-banner__card:hover .featured-banner__image{
-    transform:scale(1.06);
-}
-
-.featured-banner__description{
-    color:#eefcff;
-    max-width:340px;
-    margin-bottom:28px;
-}
-
-.featured-banner__button{
-    background: var(--yellow-color);
-}
-
-.featured-banner__button:hover{
-    background:var(--green-color);
-}
-
-.featured-banner__logo{
-    max-width:180px;
-    width:100%;
-    filter:drop-shadow(0 10px 20px rgba(0,0,0,.25));
-}
 
 .imovel-navigation-swiper{
     position: absolute;

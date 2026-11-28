@@ -193,7 +193,7 @@ return [
                     'services',
     
                     'about',
-                    'benefits',
+                    'benefits', //parametro
                     'mission',
                     'representatives',
                     'videos',
@@ -224,10 +224,11 @@ return [
                     'faq',
                     'testimonials',
                     'services',
+                    'partner',
                 ],
 
                 'about' => [
-                    'about',
+                    'about', //parametro
                     'benefits',
                     'mission',
                     'representatives',
@@ -270,6 +271,8 @@ return [
         ],
 
         'limits' => [
+            'about' => 1,
+            'benefits' => 5,
             'slides' => 3,
             'topics' => 6,
             'testimonials' => 6,
