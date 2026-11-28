@@ -139,7 +139,7 @@
 
                 <!-- Logo -->
                 <a class="navbar-brand me-5" href="{{route('index')}}">
-                    <img src="{{asset('storage/' .$tenantTheme->path_image_logo_header)}}" alt="Girollato" height="40">
+                    <img src="{{asset('storage/' .$tenantTheme->path_image_logo_header)}}" alt="Girollato" height="70">
                 </a>
 
                 <!-- Mobile -->
