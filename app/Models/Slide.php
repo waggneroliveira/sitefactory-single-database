@@ -25,7 +25,14 @@ class Slide extends Model
         'path_image_mobile',
         'path_image',
         'subtitle',
-        'typed'
+        'typed',
+        'feature_title',
+        'feature_description',
+        'feature_link',
+        'feature_btn_title',
+        'feature_price',
+        'feature_price_title',
+        'tag',
     ];
 
     public function scopeActive($query)

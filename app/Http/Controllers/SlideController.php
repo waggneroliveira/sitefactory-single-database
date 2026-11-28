@@ -81,6 +81,14 @@ class SlideController extends Controller
             'path_image_mobile'
         ]);
 
+        if (!empty($data['feature_price'])) {
+            $data['feature_price'] = str_replace(
+                ',',
+                '.',
+                str_replace('.', '', $data['feature_price'])
+            );
+        }
+
         $pathUpload = $this->getPathUpload();
 
         $manager = new ImageManager(new ImagickDriver());
@@ -213,6 +221,14 @@ class SlideController extends Controller
             'path_image',
             'path_image_mobile'
         ]);
+
+        if (!empty($data['feature_price'])) {
+            $data['feature_price'] = str_replace(
+                ',',
+                '.',
+                str_replace('.', '', $data['feature_price'])
+            );
+        }
 
         $pathUpload = $this->getPathUpload();
 

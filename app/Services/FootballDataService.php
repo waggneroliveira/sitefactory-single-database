@@ -8,37 +8,62 @@ use Illuminate\Support\Facades\Log;
 
 class FootballDataService
 {
+
     public function getBrasileiraoStandings(): array
     {
         $apiKey = '4754b23a33e54b2a9403bf1f87df7ca4';
+        $cacheKey = 'tabela_brasileirao';
 
-        $standings = Cache::remember('tabela_brasileirao', 900, function () use ($apiKey) {
+        // Recupera os últimos dados válidos armazenados.
+        $cachedStandings = Cache::get($cacheKey, []);
 
-            $response = Http::withoutVerifying()
-                ->withHeaders([
+        try {
+            $response = Http::withHeaders([
                     'X-Auth-Token' => $apiKey,
                 ])
+                ->acceptJson()
+                ->connectTimeout(5)
+                ->timeout(15)
+                ->retry(2, 500, function ($exception) {
+                    return $exception instanceof \Illuminate\Http\Client\ConnectionException;
+                })
                 ->get('https://api.football-data.org/v4/competitions/BSA/standings');
 
             if ($response->successful()) {
                 $data = $response->json();
 
-                return $data['standings'][0]['table'] ?? [];
+                $standings = $data['standings'][0]['table'] ?? [];
+
+                if (!empty($standings)) {
+                    // Atualiza o cache somente com dados válidos.
+                    Cache::put($cacheKey, $standings, now()->addMinutes(15));
+
+                    return $standings;
+                }
+
+                Log::warning('A API retornou uma tabela vazia para o Brasileirão.');
+            } else {
+                Log::error('Erro ao buscar tabela do Brasileirão', [
+                    'status' => $response->status(),
+                    'body'   => $response->body(),
+                ]);
             }
 
-            Log::error('Erro ao buscar tabela do Brasileirão', [
-                'status' => $response->status(),
-                'body'   => $response->body(),
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+
+            Log::error('Falha de conexão com Football-Data.org', [
+                'message' => $e->getMessage(),
             ]);
 
-            return [];
-        });
+        } catch (\Throwable $e) {
 
-        if (empty($standings)) {
-            Cache::forget('tabela_brasileirao');
+            Log::error('Erro inesperado ao buscar tabela do Brasileirão', [
+                'message' => $e->getMessage(),
+            ]);
         }
 
-        return $standings;
+        // Em caso de falha, retorna os últimos dados válidos.
+        return $cachedStandings;
     }
 
     public function getBrasileiraoNextMatchday(): array

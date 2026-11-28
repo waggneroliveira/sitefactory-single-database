@@ -12,7 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('slides', function (Blueprint $table) {
-            //
+            $table->string('tag')->nullable();
+            $table->string('feature_title')->nullable();
+            $table->string('feature_description')->nullable();
+            $table->string('feature_link')->nullable();
+            $table->string('feature_btn_title')->nullable();
+            $table->string('feature_price_title')->nullable();
+            $table->decimal('feature_price', 10, 2)->nullable();
         });
     }
 
