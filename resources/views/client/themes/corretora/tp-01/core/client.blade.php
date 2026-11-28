@@ -133,7 +133,7 @@
 <body>
     <div id="organization" hidden></div>
 
-    <header class="border-bottom bg-transparent fixed-top">
+    <header class="bg-transparent fixed-top">
         <nav class="navbar navbar-expand-lg navbar-light py-4">
             <div class="container">
 

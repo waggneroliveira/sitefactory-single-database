@@ -21,8 +21,8 @@
                                 <!-- Conteúdo -->
                                 <div class="hero-content mt-5 mt-lg-0">
                                     <div class="container">
-                                        <div class="row justify-content-between vh">
-                                            <div class="col-lg-7 mt-150">
+                                        <div class="row justify-content-between vh align-items-center">
+                                            <div class="col-lg-7">
                                                 <span class="font-changa font-15 font-semibold text-uppercase color-green">{{ $slide->subtitle }}</span>
                                                 <h1 class="hero-title font-changa font-56 font-bold mb-1 mt-3">
                                                     {{ $slide->title }}
