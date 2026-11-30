@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
+use App\Models\RealEstateSection;
 use App\Models\Tag;
 use App\Services\ModulePermissionService;
 use App\Services\ThemeManager;
@@ -72,6 +73,15 @@ class RealEstateControllerTest extends TestCase
             $table->string('name');
             $table->unsignedTinyInteger('progress')->default(0);
             $table->unsignedInteger('order')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('real_estate_sections', function (Blueprint $table) {
+            $table->id();
+            $table->string('title')->nullable();
+            $table->string('tag')->nullable();
+            $table->string('description')->nullable();
+            $table->boolean('active')->default(false);
             $table->timestamps();
         });
 
@@ -177,6 +187,35 @@ class RealEstateControllerTest extends TestCase
         $this->assertDatabaseHas('real_estates', [
             'id' => $realEstateId,
             'tag_id' => null,
+        ]);
+    }
+
+    public function test_it_creates_the_session_information_once_and_updates_it_on_later_saves(): void
+    {
+        $controller = new RealEstateController;
+
+        $controller->saveSection(Request::create('/painel/imoveis/informacao-sessao', 'POST', [
+            'title' => 'Nossos imóveis',
+            'tag' => 'Encontre seu novo lar',
+            'description' => 'Confira os empreendimentos disponíveis.',
+            'active' => '1',
+        ]));
+
+        $section = RealEstateSection::firstOrFail();
+        $this->assertSame('Nossos imóveis', $section->title);
+        $this->assertTrue($section->active);
+
+        $controller->saveSection(Request::create('/painel/imoveis/informacao-sessao', 'POST', [
+            'title' => 'Empreendimentos',
+            'tag' => 'Novidades',
+            'description' => 'Veja nossos lançamentos.',
+        ]));
+
+        $this->assertDatabaseCount('real_estate_sections', 1);
+        $this->assertDatabaseHas('real_estate_sections', [
+            'id' => $section->id,
+            'title' => 'Empreendimentos',
+            'active' => false,
         ]);
     }
 }

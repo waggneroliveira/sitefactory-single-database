@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
+use App\Models\RealEstateSection;
 use App\Models\Tag;
 use App\Repositories\SettingThemeRepository;
 use App\Services\ThemeManager;
@@ -29,14 +30,42 @@ class RealEstateController extends Controller
             ->latest()
             ->get();
         $tags = Tag::orderBy('sorting')->orderBy('name')->get();
+        $realEstateSection = RealEstateSection::first();
         $theme = $themeManager;
 
         return view('admin.blades.realEstate.index', compact(
             'realEstates',
             'tags',
+            'realEstateSection',
             'theme',
             'settingTheme'
         ));
+    }
+
+    public function saveSection(Request $request)
+    {
+        $realEstateSection = RealEstateSection::first();
+        $this->authorizeAction($realEstateSection ? 'editar' : 'criar');
+
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'tag' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'active' => ['nullable', 'boolean'],
+        ]);
+        $data['active'] = $request->boolean('active');
+
+        if ($realEstateSection) {
+            $realEstateSection->update($data);
+            $message = __('dashboard.response_item_update');
+        } else {
+            RealEstateSection::create($data);
+            $message = __('dashboard.response_item_create');
+        }
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index', ['tab' => 'session'])
+            ->with('success', $message);
     }
 
     public function store(Request $request, ThemeManager $themeManager)
@@ -45,7 +74,7 @@ class RealEstateController extends Controller
         $validated = $this->validateRealEstate($request);
         $data = $this->prepareRealEstateData($validated);
         $newImages = [];
-        if (!empty($data['feature_price'])) {
+        if (! empty($data['feature_price'])) {
             $data['feature_price'] = str_replace(
                 ',',
                 '.',
@@ -85,7 +114,7 @@ class RealEstateController extends Controller
         $data = $this->prepareRealEstateData($validated);
         $newImages = [];
         $oldImages = [];
-        if (!empty($data['feature_price'])) {
+        if (! empty($data['feature_price'])) {
             $data['feature_price'] = str_replace(
                 ',',
                 '.',

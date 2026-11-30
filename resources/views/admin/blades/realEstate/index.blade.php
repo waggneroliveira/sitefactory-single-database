@@ -6,6 +6,7 @@
     $canCreate = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.criar');
     $canEdit = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.editar');
     $canDelete = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.remover');
+    $canManageSession = $realEstateSection ? $canEdit : $canCreate;
 @endphp
 
 <style>
@@ -46,6 +47,11 @@
                 <div class="card-body">
                     <ul class="nav nav-tabs mb-3" role="tablist">
                         <li class="nav-item" role="presentation">
+                            <a class="nav-link {{ $currentTab === 'session' ? 'active' : '' }}" href="#real-estate-session-pane" data-bs-toggle="tab" role="tab" aria-selected="{{ $currentTab === 'session' ? 'true' : 'false' }}">
+                                Informação da sessão
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation">
                             <a class="nav-link {{ $currentTab === 'imoveis' ? 'active' : '' }}" href="#real-estates-pane" data-bs-toggle="tab" role="tab" aria-selected="{{ $currentTab === 'imoveis' ? 'true' : 'false' }}">
                                 Imóveis <span class="badge bg-secondary">{{ $realEstates->count() }}</span>
                             </a>
@@ -58,6 +64,41 @@
                     </ul>
 
                     <div class="tab-content">
+                        <div class="tab-pane fade {{ $currentTab === 'session' ? 'show active' : '' }}" id="real-estate-session-pane" role="tabpanel">
+                            <div class="mb-3">
+                                <h5 class="mb-1">Informação da sessão de imóveis</h5>
+                                <p class="text-muted mb-0">Configure o título, a etiqueta e a descrição exibidos na seção de imóveis.</p>
+                            </div>
+
+                            <form action="{{ route('admin.dashboard.realEstate.section', ['tab' => 'session']) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="tab" value="session">
+
+                                @if ($errors->any() && old('tab') === 'session')
+                                    <div class="alert alert-danger">
+                                        <ul class="mb-0">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                @include('admin.templates.corretora.tp-01.realEstateSection.form', [
+                                    'realEstateSection' => $realEstateSection,
+                                    'readOnly' => !$canManageSession,
+                                ])
+
+                                @if ($canManageSession)
+                                    <div class="d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-primary">
+                                            {{ $realEstateSection ? 'Salvar informações da sessão' : 'Cadastrar informação da sessão' }}
+                                        </button>
+                                    </div>
+                                @endif
+                            </form>
+                        </div>
+
                         <div class="tab-pane fade {{ $currentTab === 'imoveis' ? 'show active' : '' }}" id="real-estates-pane" role="tabpanel">
                             <div class="d-flex justify-content-end mb-3">
                                 @if ($canCreate)

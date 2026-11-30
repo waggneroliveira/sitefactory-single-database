@@ -190,6 +190,8 @@ Route::prefix('painel/')->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->names('admin.dashboard.realEstate')
         ->parameters(['imoveis' => 'realEstate']);
+        Route::post('imoveis/informacao-sessao', [RealEstateController::class, 'saveSection'])
+        ->name('admin.dashboard.realEstate.section');
         Route::resource('tags', TagController::class)
         ->only(['store', 'update', 'destroy'])
         ->names('admin.dashboard.tag');
