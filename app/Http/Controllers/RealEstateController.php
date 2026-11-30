@@ -169,6 +169,25 @@ class RealEstateController extends Controller
             ->with('success', __('dashboard.response_item_update'));
     }
 
+    public function toggleField(Request $request, RealEstate $realEstate)
+    {
+        $this->authorizeAction('editar');
+
+        $validated = $request->validate([
+            'field' => ['required', 'in:active,highlights'],
+            'value' => ['required', 'boolean'],
+        ]);
+        $value = $request->boolean('value');
+
+        $realEstate->update([$validated['field'] => $value]);
+
+        return response()->json([
+            'success' => true,
+            'field' => $validated['field'],
+            'value' => $realEstate->{$validated['field']},
+        ]);
+    }
+
     public function destroy(RealEstate $realEstate)
     {
         $this->authorizeAction('remover');
@@ -187,13 +206,14 @@ class RealEstateController extends Controller
 
     private function validateRealEstate(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'tag_id' => ['nullable', 'integer', 'exists:tags,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'features' => ['nullable', 'string'],
             'feature_price_title' => ['nullable', 'string', 'max:255'],
             'feature_price' => ['nullable', 'string'],
+            'highlights' => ['nullable', 'boolean'],
             'maps' => ['nullable', 'string'],
             'about_title' => ['nullable', 'string', 'max:255'],
             'about_subtitle' => ['nullable', 'string', 'max:255'],
@@ -214,6 +234,10 @@ class RealEstateController extends Controller
             'steps.*.progress' => ['nullable', 'integer', 'between:0,100'],
             'steps.*.order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        $validated['highlights'] = $request->boolean('highlights');
+
+        return $validated;
     }
 
     private function prepareRealEstateData(array $validated): array
@@ -227,11 +251,18 @@ class RealEstateController extends Controller
             $validated['remove_reason_path_image']
         );
 
-        $features = preg_split('/\R/u', $validated['features'] ?? '') ?: [];
-        $validated['features'] = array_values(array_filter(
-            array_map('trim', $features),
-            static fn (string $feature) => $feature !== ''
-        ));
+        $features = $validated['features'] ?? '';
+        $decodedFeatures = json_decode($features, true);
+
+        if (is_array($decodedFeatures)) {
+            $validated['features'] = array_values(array_filter($decodedFeatures, 'is_array'));
+        } else {
+            $features = preg_split('/\R/u', $features) ?: [];
+            $validated['features'] = array_values(array_filter(
+                array_map('trim', $features),
+                static fn (string $feature) => $feature !== ''
+            ));
+        }
 
         return $validated;
     }

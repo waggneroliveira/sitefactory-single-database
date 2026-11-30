@@ -38,6 +38,8 @@ class RealEstate extends Model
     protected $casts = [
         'features' => 'array',
         'feature_price' => 'decimal:2',
+        'active' => 'boolean',
+        'highlights' => 'boolean',
     ];
 
     public function scopeActive($query){

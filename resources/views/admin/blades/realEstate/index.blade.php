@@ -114,6 +114,8 @@
                                         <tr>
                                             <th>Imóvel</th>
                                             <th>Etiqueta</th>
+                                            <th>Status</th>
+                                            <th>Destaque na home</th>
                                             <th>Andamento da obra</th>
                                             <th>Atualizado em</th>
                                             <th style="width: 110px;">Ações</th>
@@ -129,6 +131,48 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ $realEstate->tag?->name ?? '—' }}</td>
+                                                <td>
+                                                    @if ($canEdit)
+                                                        <div class="d-flex align-items-center gap-2" data-real-estate-toggle-group>
+                                                            <input class="form-check-input m-0"
+                                                                   type="checkbox"
+                                                                   role="switch"
+                                                                   data-real-estate-toggle
+                                                                   data-url="{{ route('admin.dashboard.realEstate.toggleField', ['realEstate' => $realEstate->id]) }}"
+                                                                   data-field="active"
+                                                                   data-label-on="Ativo"
+                                                                   data-label-off="Inativo"
+                                                                   aria-label="Status de {{ $realEstate->title }}"
+                                                                   @checked($realEstate->active)>
+                                                            <span data-toggle-label>{{ $realEstate->active ? 'Ativo' : 'Inativo' }}</span>
+                                                        </div>
+                                                    @else
+                                                        <span class="badge {{ $realEstate->active ? 'bg-success' : 'bg-secondary' }}">
+                                                            {{ $realEstate->active ? 'Ativo' : 'Inativo' }}
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if ($canEdit)
+                                                        <div class="d-flex align-items-center gap-2" data-real-estate-toggle-group>
+                                                            <input class="form-check-input m-0"
+                                                                   type="checkbox"
+                                                                   role="switch"
+                                                                   data-real-estate-toggle
+                                                                   data-url="{{ route('admin.dashboard.realEstate.toggleField', ['realEstate' => $realEstate->id]) }}"
+                                                                   data-field="highlights"
+                                                                   data-label-on="Destacado"
+                                                                   data-label-off="Não destacado"
+                                                                   aria-label="Destaque na home de {{ $realEstate->title }}"
+                                                                   @checked($realEstate->highlights)>
+                                                            <span data-toggle-label>{{ $realEstate->highlights ? 'Destacado' : 'Não destacado' }}</span>
+                                                        </div>
+                                                    @else
+                                                        <span class="badge {{ $realEstate->highlights ? 'bg-primary' : 'bg-secondary' }}">
+                                                            {{ $realEstate->highlights ? 'Destacado' : 'Não destacado' }}
+                                                        </span>
+                                                    @endif
+                                                </td>
                                                 <td>
                                                     @if ($realEstate->construction)
                                                         <div class="progress" style="height: 8px; min-width: 100px;">
@@ -161,7 +205,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center text-muted py-4">Nenhum imóvel cadastrado.</td>
+                                                <td colspan="7" class="text-center text-muted py-4">Nenhum imóvel cadastrado.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -392,6 +436,50 @@
 @endforeach
 
 <script>
+    document.addEventListener('change', async function (event) {
+        const toggle = event.target.closest('[data-real-estate-toggle]');
+
+        if (!toggle) {
+            return;
+        }
+
+        const previousValue = !toggle.checked;
+        const label = toggle.closest('[data-real-estate-toggle-group]').querySelector('[data-toggle-label]');
+        toggle.disabled = true;
+
+        try {
+            const response = await fetch(toggle.dataset.url, {
+                method: 'PATCH',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token()),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    field: toggle.dataset.field,
+                    value: toggle.checked
+                })
+            });
+            const result = await response.json().catch(function () {
+                return {};
+            });
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(result.message || 'Não foi possível atualizar o imóvel.');
+            }
+
+            toggle.checked = Boolean(result.value);
+            label.textContent = toggle.checked ? toggle.dataset.labelOn : toggle.dataset.labelOff;
+        } catch (error) {
+            toggle.checked = previousValue;
+            label.textContent = toggle.checked ? toggle.dataset.labelOn : toggle.dataset.labelOff;
+            window.alert(error.message || 'Não foi possível atualizar o imóvel.');
+        } finally {
+            toggle.disabled = false;
+        }
+    });
+
     document.addEventListener('click', function (event) {
         const addButton = event.target.closest('[data-add-step]');
 

@@ -1,7 +1,25 @@
 @php
     $formId = $formId ?? 'create';
-    $storedFeatures = $realEstate?->features ?? [];
-    $featuresText = old('features', is_array($storedFeatures) ? implode("\n", $storedFeatures) : '');
+    $features = old('features', $realEstate?->features ?? []);
+
+    if (is_string($features)) {
+        $features = json_decode($features, true) ?? [];
+    }
+
+    if (is_array($features) && count($features) === 1 && is_string($features[0] ?? null)) {
+        $decodedFeatures = json_decode($features[0], true);
+
+        if (is_array($decodedFeatures)) {
+            $features = $decodedFeatures;
+        }
+    }
+
+    $features = is_array($features)
+        ? array_values(array_map(
+            static fn ($feature) => is_array($feature) ? $feature : ['name' => $feature],
+            array_filter($features, static fn ($feature) => is_array($feature) || is_string($feature))
+        ))
+        : [];
     $construction = $realEstate?->construction;
     $storedSteps = $construction
         ? $construction->steps->map(fn ($step) => [
@@ -14,12 +32,6 @@
     $textareaId = $textareaId ?? 'property-description-' . $formId;
     $aboutTextareaId = 'property-about-text-' . $formId;
     $reasonTextareaId = 'property-reason-text-' . $formId;
-
-    $features = is_array($featuresText ?? null)
-    ? $featuresText
-    : json_decode($featuresText ?? '[]', true);
-
-    $features = is_array($features) ? $features : [];
 
     if (empty($steps)) {
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
@@ -67,6 +79,21 @@
                     @endforeach
                 </select>
             </div>    
+
+            <div class="col-12 mb-3">
+                <div class="form-check">
+                    <input type="hidden" name="highlights" value="0">
+                    <input class="form-check-input"
+                           id="property-highlights-{{ $formId }}"
+                           name="highlights"
+                           type="checkbox"
+                           value="1"
+                           @checked(old('highlights', $realEstate?->highlights ?? false))>
+                    <label class="form-check-label" for="property-highlights-{{ $formId }}">
+                        Destacar na home
+                    </label>
+                </div>
+            </div>
 
             <div class="col-12 mb-3" id="features-container-{{ $formId }}">
 

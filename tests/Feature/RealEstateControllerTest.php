@@ -47,6 +47,8 @@ class RealEstateControllerTest extends TestCase
             $table->string('feature_price_title')->nullable();
             $table->decimal('feature_price', 10, 2)->nullable();
             $table->text('maps')->nullable();
+            $table->boolean('active')->default(false);
+            $table->boolean('highlights')->default(false);
             $table->string('about_title')->nullable();
             $table->string('about_subtitle')->nullable();
             $table->text('about_text')->nullable();
@@ -55,6 +57,18 @@ class RealEstateControllerTest extends TestCase
             $table->string('reason_subtitle')->nullable();
             $table->text('reason_text')->nullable();
             $table->text('reason_path_image')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('activity_log', function (Blueprint $table) {
+            $table->id();
+            $table->string('log_name')->nullable();
+            $table->text('description');
+            $table->nullableMorphs('subject');
+            $table->nullableMorphs('causer');
+            $table->json('properties')->nullable();
+            $table->string('event')->nullable();
+            $table->uuid('batch_uuid')->nullable();
             $table->timestamps();
         });
 
@@ -216,6 +230,120 @@ class RealEstateControllerTest extends TestCase
             'id' => $section->id,
             'title' => 'Empreendimentos',
             'active' => false,
+        ]);
+    }
+
+    public function test_it_saves_the_home_highlight_when_creating_and_editing_a_property(): void
+    {
+        $controller = new RealEstateController;
+        $themeManager = \Mockery::mock(ThemeManager::class);
+
+        $controller->store(Request::create('/painel/imoveis', 'POST', [
+            'title' => 'Residencial Horizonte',
+            'highlights' => '1',
+        ]), $themeManager);
+
+        $realEstate = RealEstate::firstOrFail();
+        $this->assertTrue($realEstate->highlights);
+
+        $controller->update(Request::create('/painel/imoveis/'.$realEstate->id, 'PUT', [
+            'title' => 'Residencial Horizonte',
+            'highlights' => '0',
+        ]), $realEstate, $themeManager);
+
+        $this->assertFalse($realEstate->fresh()->highlights);
+    }
+
+    public function test_it_persists_structured_features_as_an_array_of_objects(): void
+    {
+        $features = [
+            ['name' => 'Quarto', 'quantity' => 2, 'icon' => 'mdi-bed'],
+            ['name' => 'Garagem', 'quantity' => 1, 'icon' => 'mdi-car'],
+        ];
+        $controller = new RealEstateController;
+        $themeManager = \Mockery::mock(ThemeManager::class);
+
+        $controller->store(Request::create('/painel/imoveis', 'POST', [
+            'title' => 'Residencial Horizonte',
+            'features' => json_encode($features),
+        ]), $themeManager);
+
+        $this->assertSame($features, RealEstate::firstOrFail()->features);
+    }
+
+    public function test_the_property_card_renders_legacy_nested_feature_json(): void
+    {
+        $tagId = DB::table('tags')->insertGetId([
+            'name' => 'Lançamento',
+            'slug' => 'lancamento',
+            'active' => true,
+            'sorting' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $features = [
+            ['name' => 'Quarto', 'quantity' => 2, 'icon' => 'mdi-bed'],
+            ['name' => 'Garagem', 'quantity' => 1, 'icon' => 'mdi-car'],
+        ];
+        DB::table('real_estates')->insert([
+            'tag_id' => $tagId,
+            'title' => 'Residencial Horizonte',
+            'description' => 'Descrição do imóvel',
+            'features' => json_encode([json_encode($features)]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $realEstate = RealEstate::with('tag')->firstOrFail();
+
+        $html = view('client.components.imovel-box.tp-01', [
+            'realEstates' => collect([$realEstate]),
+        ])->render();
+
+        $this->assertStringContainsString('Quarto', $html);
+        $this->assertStringContainsString('2', $html);
+        $this->assertStringContainsString('mdi-bed', $html);
+        $this->assertStringContainsString('Garagem', $html);
+    }
+
+    public function test_it_updates_active_and_highlights_fields_for_ajax_toggles(): void
+    {
+        $realEstateId = DB::table('real_estates')->insertGetId([
+            'title' => 'Residencial Horizonte',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $realEstate = RealEstate::findOrFail($realEstateId);
+        $controller = new RealEstateController;
+
+        $activeResponse = $controller->toggleField(
+            Request::create('/painel/imoveis/'.$realEstateId.'/toggle-field', 'PATCH', [
+                'field' => 'active',
+                'value' => true,
+            ]),
+            $realEstate
+        );
+        $highlightsResponse = $controller->toggleField(
+            Request::create('/painel/imoveis/'.$realEstateId.'/toggle-field', 'PATCH', [
+                'field' => 'highlights',
+                'value' => true,
+            ]),
+            $realEstate
+        );
+        $inactiveResponse = $controller->toggleField(
+            Request::create('/painel/imoveis/'.$realEstateId.'/toggle-field', 'PATCH', [
+                'field' => 'active',
+                'value' => false,
+            ]),
+            $realEstate
+        );
+
+        $this->assertTrue($activeResponse->getData()->value);
+        $this->assertTrue($highlightsResponse->getData()->value);
+        $this->assertFalse($inactiveResponse->getData()->value);
+        $this->assertDatabaseHas('real_estates', [
+            'id' => $realEstateId,
+            'active' => false,
+            'highlights' => true,
         ]);
     }
 }

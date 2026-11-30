@@ -192,6 +192,8 @@ Route::prefix('painel/')->group(function () {
         ->parameters(['imoveis' => 'realEstate']);
         Route::post('imoveis/informacao-sessao', [RealEstateController::class, 'saveSection'])
         ->name('admin.dashboard.realEstate.section');
+        Route::patch('imoveis/{realEstate}/toggle-field', [RealEstateController::class, 'toggleField'])
+        ->name('admin.dashboard.realEstate.toggleField');
         Route::resource('tags', TagController::class)
         ->only(['store', 'update', 'destroy'])
         ->names('admin.dashboard.tag');
