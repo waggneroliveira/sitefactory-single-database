@@ -16,10 +16,10 @@
                         <div class="page-title-right">
                             <ol class="breadcrumb m-0">
                                 <li class="breadcrumb-item"><a href="{{route('admin.dashboard')}}">{{__('dashboard.title_dashboard')}}</a></li>
-                                <li class="breadcrumb-item active">Serviços</li>
+                                <li class="breadcrumb-item active">{{$themeData->slug == 'corretora' ? 'Vantagens' : 'Serviços'}}</li>
                             </ol>
                         </div>
-                        <h4 class="page-title">Serviços</h4>
+                        <h4 class="page-title">{{$themeData->slug == 'corretora' ? 'Vantagens' : 'Serviços'}}</h4>
                     </div>
                 </div>
             </div>     
@@ -94,7 +94,7 @@
 
                                         @if (Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can(['servicos.visualizar', 'servicos.criar']))
                                             @if (is_null($serviceItemLimit) || $serviceItems->count() < $serviceItemLimit)
-                                                <button type="button" class="btn btn-primary text-black waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#serviceItem-create"><i class="mdi mdi-plus-circle me-1"></i> {{__('dashboard.btn_create') . ' Serviços'}} </button>
+                                                <button type="button" class="btn btn-primary text-black waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#serviceItem-create"><i class="mdi mdi-plus-circle me-1"></i> {{__('dashboard.btn_create')}} </button>
                                             @endif    
                                             <!-- Modal -->
                                             <div class="modal fade" id="serviceItem-create" tabindex="-1" role="dialog" aria-hidden="true">

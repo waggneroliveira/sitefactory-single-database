@@ -611,8 +611,8 @@
                 @if (in_array('services', $homeModules, true) && ($isSuper || $user->can('servicos.visualizar') || $user->can('usuario.tornar usuario master')))
                     @include('admin.components.dashboard-card', [
                         'route' => route('admin.dashboard.serviceItem.index'),
-                        'icon' => 'mdi-briefcase-outline',
-                        'title' => 'Serviços'
+                        'icon' => $themeData->slug == 'corretora' ? 'mdi-thumb-up-outline' : 'mdi-briefcase-outline',
+                        'title' => $themeData->slug == 'corretora' ? 'Vantagens' : 'Serviços',
                     ])
                 @endif
 

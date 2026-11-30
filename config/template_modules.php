@@ -279,7 +279,7 @@ return [
             'topics' => 6,
             'testimonials' => 6,
             'faq' => 10,
-            'services' => 6,
+            'services' => 4,
             'blog_categories' => 1,
             'blog' => 1,
         ],

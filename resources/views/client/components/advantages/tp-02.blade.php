@@ -1,55 +1,49 @@
 
 <section class="transparency-section py-5 position-relative">
-    <img src="{{asset('build/client/images/themes/corretora/firu.png')}}" alt="Firula" class="firu position-absolute end-0 bottom-0">
-
+    @if (isset($sections['service']) && $sections['service']->path_image <> null)
+        <img src="{{asset('storage/'.$sections['service']->path_image)}}" alt="Firula" class="firu position-absolute end-0 bottom-0">
+    @endif
     <div class="container position-relative z-10">
+        @if (isset($sections['service']) && $sections <> null)
+            <!-- Cabeçalho -->
+            <div class="row align-items-center mb-4 mb-lg-5">
+                <div class="col-lg-5 mb-3 mb-lg-0">
+                    <span class="font-changa font-15 font-bold text-uppercase">
+                        {{$sections['service']->tag}}
+                    </span>
 
-        <!-- Cabeçalho -->
-        <div class="row align-items-center mb-4 mb-lg-5">
-            <div class="col-lg-5 mb-3 mb-lg-0">
-                <span class="font-changa font-15 font-bold text-uppercase">
-                    POR QUE DEVO INVESTIR?
-                </span>
+                    <h2 class="font-changa font-40 font-bold">
+                        {{$sections['service']->title}}
+                    </h2>
 
-                <h2 class="font-changa font-40 font-bold">
-                    Transparência e confiança
-                </h2>
+                    <a href="#" class="btn btn-transparency mt-2 font-changa font-15">
+                        Investir agora
+                        <i class="bi bi-arrow-right-short ms-1"></i>
+                    </a>
+                </div>
 
-                <a href="#" class="btn btn-transparency mt-2 font-changa font-15">
-                    Investir agora
-                    <i class="bi bi-arrow-right-short ms-1"></i>
-                </a>
+                <div class="col-lg-7">
+                    <p class="font-changa font-15 font-regular mb-0">
+                        {{$sections['service']->description}}
+                    </p>
+                </div>
             </div>
-
-            <div class="col-lg-7">
-                <p class="font-changa font-15 font-regular mb-0">
-                    Lorem Ipsum is simply dummy text of the printing
-                    and typesetting industry. Lorem Ipsum has been
-                    the industry's standard dummy text ever since
-                    the 1500s, when an unknown printer took a galley
-                    of type and scrambled it to make a type specimen book.
-                </p>
-            </div>
-        </div>
-
+        @endif
         <!-- Cards -->
         <div class="row g-3">
 
-            @foreach (range(1, 4) as $item)
+            @foreach ($services as $service)
                 <div class="col-12 col-sm-6 col-lg-3">
                     <div class="transparency-card h-100">
 
                         <div class="transparency-icon">
-                            <i class="bi bi-shield-check"></i>
+                            <img src="{{asset('storage/' . $service->path_icon)}}" alt="" class="w-100 h-100">
                         </div>
 
-                        <h3 class="font-changa font-18 font-semibold mb-2">Investimento Rentável</h3>
+                        <h3 class="font-changa font-18 font-semibold mb-2">{{$service->title}}</h3>
 
                         <p class="font-changa font-14 font-regular">
-                            Lorem Ipsum is simply dummy text of the
-                            printing and typesetting industry. Lorem
-                            Ipsum has been the industry's standard
-                            dummy text ever since the 1500s.
+                            {!!$service->text!!}
                         </p>
 
                     </div>
