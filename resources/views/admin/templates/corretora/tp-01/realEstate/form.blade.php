@@ -13,6 +13,12 @@
     $steps = old('steps', $storedSteps);
     $textareaId = $textareaId ?? 'property-description-' . $formId;
 
+    $features = is_array($featuresText ?? null)
+    ? $featuresText
+    : json_decode($featuresText ?? '[]', true);
+
+    $features = is_array($features) ? $features : [];
+
     if (empty($steps)) {
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
     }
@@ -58,40 +64,52 @@
                         <option value="{{ $tag->id }}" @selected(old('tag_id', $realEstate?->tag_id) == $tag->id)>{{ $tag->name }}</option>
                     @endforeach
                 </select>
+            </div>    
+
+            <div class="col-12 mb-3" id="features-container-{{ $formId }}">
+
+                <label class="form-label">Características do imóvel</label>
+
+                {{-- Campo que será enviado ao Laravel --}}
+                <input
+                    type="hidden"
+                    name="features"
+                    class="features-json"
+                    value="{{ json_encode($features) }}">
+
+                <div class="features-list"></div>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary mt-2 add-feature">
+                    <i class="mdi mdi-plus me-1"></i>
+                    Adicionar característica
+                </button>
+
+                <small class="text-muted d-block mt-2">
+                    Adicione características como quartos, banheiros, garagem,
+                    cozinha e outras comodidades do imóvel.
+                </small>
+
             </div>
+
             <div class="col-12 mb-3">
                 <label class="form-label" for="{{ $textareaId}}">Descrição</label>
                 <textarea class="form-control" id="{{ $textareaId}}" name="description" rows="3">{{ old('description', $realEstate?->description) }}</textarea>
+            </div>
 
-                <div class="mb-3">
-                <label for="{{ $textareaId }}" class="form-label">
-                    Descrição
-                </label>
-{{-- 
-                <textarea
-                    name="description"
-                    id="{{ $textareaId }}"
-                    placeholder="Texto"
-                    class="form-control"
-                    rows="8">{!! isset($slide->description) ? $slide->description : '' !!}</textarea> --}}
+            <div class="row col-12">
+                <div class="col-12 col-lg-8">
+                    <label class="form-label" for="property-price-title-{{ $formId }}">Título do preço</label>
+                    <input class="form-control mb-3" id="property-price-title-{{ $formId }}" name="feature_price_title" value="{{ old('feature_price_title', $realEstate?->feature_price_title) }}" maxlength="255">
+                </div>
+                <div class="col-12 col-lg-4">
+                    <label class="form-label" for="property-price-{{ $formId }}">Preço em destaque</label>
+                    <input class="form-control money-mask" id="property-price-{{ $formId }}" name="feature_price" type="text" placeholder="R$ 0,00" value="{{ isset($realEstate->feature_price) ? number_format($realEstate->feature_price, 2, ',', '.') : '' }}">
+                </div>
             </div>
-            </div>
-            <div class="col-md-8 mb-3">
-                <label class="form-label" for="property-features-{{ $formId }}">Características</label>
-                <textarea class="form-control" id="property-features-{{ $formId }}" name="features" rows="4" placeholder="Uma característica por linha">{{ $featuresText }}</textarea>
-                <small class="text-muted">Informe uma característica por linha.</small>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="property-price-title-{{ $formId }}">Título do preço</label>
-                <input class="form-control mb-3" id="property-price-title-{{ $formId }}" name="feature_price_title" value="{{ old('feature_price_title', $realEstate?->feature_price_title) }}" maxlength="255">
-                <label class="form-label" for="property-price-{{ $formId }}">Preço em destaque</label>
-                <input class="form-control money-mask" id="property-price-{{ $formId }}" name="feature_price" type="text" placeholder="R$ 0,00" value="{{ isset($realEstate->feature_price) ? number_format($realEstate->feature_price, 2, ',', '.') : '' }}">
 
-            </div>
             <div class="col-12 mb-3">
-                {{-- <label class="form-label" for="property-maps-{{ $formId }}">Mapa ou código de incorporação</label>
-                <textarea class="form-control" id="property-maps-{{ $formId }}" name="maps" rows="3">{{ old('maps', $realEstate?->maps) }}</textarea> --}}
-
                     <div class="col-12">
                         <label for="property-maps-{{ $formId }}" class="form-label">Mapa ou código de incorporação</label>
                         <input type="text" name="maps" class="form-control" id="property-maps-{{ $formId }}"
@@ -154,7 +172,7 @@
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">Texto</label>
-                <textarea class="form-control" name="reason_text" rows="3">{{ old('reason_text', $realEstate?->reason_text) }}</textarea>
+                <textarea class="form-control" id="{{ $textareaId }}" name="reason_text" rows="3">{{ old('reason_text', $realEstate?->reason_text) }}</textarea>
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">Imagem</label>
@@ -269,4 +287,190 @@
 
         e.target.value = value;
     });
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const iconOptions = [
+            { value: 'mdi-bed', label: 'Quarto / Cama' },
+            { value: 'mdi-shower', label: 'Banheiro / Chuveiro' },
+            { value: 'mdi-toilet', label: 'Vaso sanitário' },
+            { value: 'mdi-sofa', label: 'Sala / Sofá' },
+            { value: 'mdi-silverware-fork-knife', label: 'Cozinha' },
+            { value: 'mdi-stove', label: 'Fogão' },
+            { value: 'mdi-car', label: 'Garagem' },
+            { value: 'mdi-tree', label: 'Jardim' },
+            { value: 'mdi-pool', label: 'Piscina' },
+            { value: 'mdi-home', label: 'Imóvel' },
+            { value: 'mdi-balcony', label: 'Varanda' },
+            { value: 'mdi-air-conditioner', label: 'Ar-condicionado' },
+            { value: 'mdi-elevator', label: 'Elevador' },
+            { value: 'mdi-ruler-square', label: 'Área / Metragem' },
+            { value: 'mdi-warehouse', label: 'Depósito' },
+            { value: 'mdi-grill', label: 'Churrasqueira' },
+            { value: 'mdi-laundry', label: 'Lavanderia' },
+            { value: 'mdi-car-multiple', label: 'Vagas de garagem' }
+        ];
+
+        document.querySelectorAll('[id^="features-container-"]').forEach(container => {
+
+            const list = container.querySelector('.features-list');
+            const addButton = container.querySelector('.add-feature');
+            const jsonInput = container.querySelector('.features-json');
+
+            function createFeature(feature = {}) {
+
+                const row = document.createElement('div');
+
+                row.className = 'row align-items-center g-2 mb-2 feature-item';
+
+                // Nome da característica
+                const nameCol = document.createElement('div');
+                nameCol.className = 'col-md-4';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'form-control feature-name';
+                nameInput.placeholder = 'Ex: Quartos';
+                nameInput.value = feature.name || '';
+
+                nameCol.appendChild(nameInput);
+
+                // Quantidade
+                const quantityCol = document.createElement('div');
+                quantityCol.className = 'col-md-2';
+
+                const quantityInput = document.createElement('input');
+                quantityInput.type = 'number';
+                quantityInput.className = 'form-control feature-quantity';
+                quantityInput.placeholder = 'Qtd.';
+                quantityInput.min = '1';
+                quantityInput.value = feature.quantity ?? '';
+
+                quantityCol.appendChild(quantityInput);
+
+                // Seleção de ícone
+                const iconCol = document.createElement('div');
+                iconCol.className = 'col-md-4';
+
+                const iconSelect = document.createElement('select');
+                iconSelect.className = 'form-select feature-icon';
+
+                iconOptions.forEach(icon => {
+
+                    const option = document.createElement('option');
+
+                    option.value = icon.value;
+                    option.textContent = icon.label;
+
+                    if (feature.icon === icon.value) {
+                        option.selected = true;
+                    }
+
+                    iconSelect.appendChild(option);
+                });
+
+                iconCol.appendChild(iconSelect);
+
+                // Preview do ícone
+                const previewCol = document.createElement('div');
+                previewCol.className = 'col-md-1 text-center';
+
+                const preview = document.createElement('i');
+                preview.className = `mdi ${iconSelect.value} fs-3`;
+
+                previewCol.appendChild(preview);
+
+                // Botão remover
+                const removeCol = document.createElement('div');
+                removeCol.className = 'col-md-1 text-end';
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'btn btn-light text-danger';
+                removeButton.innerHTML = '<i class="mdi mdi-trash-can-outline"></i>';
+                removeButton.title = 'Remover característica';
+
+                removeButton.addEventListener('click', function () {
+                    row.remove();
+                    updateJson();
+                });
+
+                removeCol.appendChild(removeButton);
+
+                // Atualiza preview
+                iconSelect.addEventListener('change', function () {
+                    preview.className = `mdi ${iconSelect.value} fs-3`;
+                    updateJson();
+                });
+
+                nameInput.addEventListener('input', updateJson);
+                quantityInput.addEventListener('input', updateJson);
+
+                row.append(
+                    nameCol,
+                    quantityCol,
+                    iconCol,
+                    previewCol,
+                    removeCol
+                );
+
+                list.appendChild(row);
+            }
+
+            function updateJson() {
+
+                const features = [];
+
+                list.querySelectorAll('.feature-item').forEach(row => {
+
+                    const name = row.querySelector('.feature-name').value.trim();
+                    const quantity = row.querySelector('.feature-quantity').value;
+                    const icon = row.querySelector('.feature-icon').value;
+
+                    if (!name) return;
+
+                    features.push({
+                        name: name,
+                        quantity: quantity !== '' ? Number(quantity) : null,
+                        icon: icon
+                    });
+                });
+
+                jsonInput.value = JSON.stringify(features);
+            }
+
+            // Adicionar característica
+            addButton.addEventListener('click', function () {
+                createFeature();
+                updateJson();
+            });
+
+            list.innerHTML = '';
+            // Recuperar características existentes
+            try {
+                const existingFeatures = JSON.parse(jsonInput.value || '[]');
+
+                if (Array.isArray(existingFeatures) && existingFeatures.length) {
+                    existingFeatures.forEach(feature => createFeature(feature));
+                } else {
+                    createFeature();
+                }
+
+            } catch (error) {
+                createFeature();
+            }
+
+            updateJson();
+
+            // Garante atualização antes do envio
+            const form = container.closest('form');
+
+            if (form) {
+                form.addEventListener('submit', updateJson);
+            }
+
+        });
+
+    });
+
 </script>
