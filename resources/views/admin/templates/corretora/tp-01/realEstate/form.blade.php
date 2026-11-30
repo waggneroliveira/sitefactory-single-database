@@ -479,24 +479,26 @@
             }
 
             function updateJson() {
-
                 const features = [];
 
-                list.querySelectorAll('.feature-item').forEach(row => {
+                list.querySelectorAll('.feature-item').forEach(item => {
+                    const name = item.querySelector('.feature-name')?.value.trim() || '';
+                    const quantity = item.querySelector('.feature-quantity')?.value.trim() || '';
+                    const icon = item.querySelector('.feature-icon')?.value.trim() || '';
 
-                    const name = row.querySelector('.feature-name').value.trim();
-                    const quantity = row.querySelector('.feature-quantity').value;
-                    const icon = row.querySelector('.feature-icon').value;
-
-                    if (!name) return;
+                    // Só ignora quando todos os campos estiverem vazios
+                    if (!name && !quantity && !icon) {
+                        return;
+                    }
 
                     features.push({
-                        name: name,
+                        name: name || null,
                         quantity: quantity !== '' ? Number(quantity) : null,
-                        icon: icon
+                        icon: icon || null
                     });
                 });
 
+                // Atualiza o campo hidden correto
                 jsonInput.value = JSON.stringify(features);
             }
 
