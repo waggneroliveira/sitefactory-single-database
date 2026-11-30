@@ -22,6 +22,16 @@ return [
         ],
     ],
 
+    'realEstates' => [
+        'permission' => 'imoveis',
+        'actions' => [
+            'criar',
+            'editar',
+            'visualizar',
+            'remover',
+        ],
+    ],
+
     'topics' => [
         'permission' => 'topico',
         'actions' => [

@@ -3,63 +3,257 @@
 namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
+use App\Models\Tag;
+use App\Repositories\SettingThemeRepository;
+use App\Services\ThemeManager;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
 
 class RealEstateController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(ThemeManager $themeManager)
     {
-        //
+        $settingTheme = (new SettingThemeRepository)->settingTheme();
+        $check = checkPermission('realEstates', 'imoveis.visualizar', $settingTheme);
+
+        if ($check !== true) {
+            return $check;
+        }
+
+        $realEstates = RealEstate::with(['tag', 'construction.steps'])
+            ->latest()
+            ->get();
+        $tags = Tag::orderBy('sorting')->orderBy('name')->get();
+        $theme = $themeManager;
+
+        return view('admin.blades.realEstate.index', compact(
+            'realEstates',
+            'tags',
+            'theme',
+            'settingTheme'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request, ThemeManager $themeManager)
     {
-        //
+        $this->authorizeAction('criar');
+        $validated = $this->validateRealEstate($request);
+        $data = $this->prepareRealEstateData($validated);
+        $newImages = [];
+
+        try {
+            DB::transaction(function () use ($request, $themeManager, $data, $validated, &$newImages) {
+                foreach (['about_path_image', 'reason_path_image'] as $field) {
+                    if ($request->hasFile($field)) {
+                        $data[$field] = $this->storeImage(
+                            $request->file($field),
+                            $themeManager
+                        );
+                        $newImages[] = $data[$field];
+                    }
+                }
+
+                $realEstate = RealEstate::create($data);
+                $this->saveConstruction($realEstate, $validated);
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages($newImages);
+            throw $exception;
+        }
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index')
+            ->with('success', __('dashboard.response_item_create'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, RealEstate $realEstate, ThemeManager $themeManager)
     {
-        //
+        $this->authorizeAction('editar');
+        $validated = $this->validateRealEstate($request);
+        $data = $this->prepareRealEstateData($validated);
+        $newImages = [];
+        $oldImages = [];
+
+        try {
+            DB::transaction(function () use (
+                $request,
+                $realEstate,
+                $themeManager,
+                $data,
+                $validated,
+                &$newImages,
+                &$oldImages
+            ) {
+                foreach (['about_path_image', 'reason_path_image'] as $field) {
+                    if ($request->hasFile($field)) {
+                        $newPath = $this->storeImage(
+                            $request->file($field),
+                            $themeManager
+                        );
+                        $newImages[] = $newPath;
+
+                        if ($realEstate->{$field}) {
+                            $oldImages[] = $realEstate->{$field};
+                        }
+
+                        $data[$field] = $newPath;
+                    } elseif ($request->boolean('remove_'.$field)) {
+                        if ($realEstate->{$field}) {
+                            $oldImages[] = $realEstate->{$field};
+                        }
+
+                        $data[$field] = null;
+                    }
+                }
+
+                $realEstate->update($data);
+                $this->saveConstruction($realEstate, $validated);
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages($newImages);
+            throw $exception;
+        }
+
+        $this->deleteStoredImages($oldImages);
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index')
+            ->with('success', __('dashboard.response_item_update'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(RealEstate $realEstate)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(RealEstate $realEstate)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, RealEstate $realEstate)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(RealEstate $realEstate)
     {
-        //
+        $this->authorizeAction('remover');
+        $images = array_filter([
+            $realEstate->about_path_image,
+            $realEstate->reason_path_image,
+        ]);
+
+        DB::transaction(fn () => $realEstate->delete());
+        $this->deleteStoredImages($images);
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index')
+            ->with('success', __('dashboard.response_item_delete'));
+    }
+
+    private function validateRealEstate(Request $request): array
+    {
+        return $request->validate([
+            'tag_id' => ['nullable', 'integer', 'exists:tags,id'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'features' => ['nullable', 'string'],
+            'feature_price_title' => ['nullable', 'string', 'max:255'],
+            'feature_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'maps' => ['nullable', 'string'],
+            'about_title' => ['nullable', 'string', 'max:255'],
+            'about_subtitle' => ['nullable', 'string', 'max:255'],
+            'about_text' => ['nullable', 'string'],
+            'about_path_image' => ['nullable', 'image', 'max:5120'],
+            'remove_about_path_image' => ['nullable', 'boolean'],
+            'reason_title' => ['nullable', 'string', 'max:255'],
+            'reason_subtitle' => ['nullable', 'string', 'max:255'],
+            'reason_text' => ['nullable', 'string'],
+            'reason_path_image' => ['nullable', 'image', 'max:5120'],
+            'remove_reason_path_image' => ['nullable', 'boolean'],
+            'construction' => ['nullable', 'array'],
+            'construction.title' => ['nullable', 'string', 'max:255'],
+            'construction.reference_month' => ['nullable', 'string', 'max:50'],
+            'construction.overall_progress' => ['nullable', 'integer', 'between:0,100'],
+            'steps' => ['nullable', 'array'],
+            'steps.*.name' => ['nullable', 'string', 'max:255'],
+            'steps.*.progress' => ['nullable', 'integer', 'between:0,100'],
+            'steps.*.order' => ['nullable', 'integer', 'min:0'],
+        ]);
+    }
+
+    private function prepareRealEstateData(array $validated): array
+    {
+        unset(
+            $validated['construction'],
+            $validated['steps'],
+            $validated['about_path_image'],
+            $validated['reason_path_image'],
+            $validated['remove_about_path_image'],
+            $validated['remove_reason_path_image']
+        );
+
+        $features = preg_split('/\R/u', $validated['features'] ?? '') ?: [];
+        $validated['features'] = array_values(array_filter(
+            array_map('trim', $features),
+            static fn (string $feature) => $feature !== ''
+        ));
+
+        return $validated;
+    }
+
+    private function saveConstruction(RealEstate $realEstate, array $validated): void
+    {
+        $constructionData = $validated['construction'] ?? [];
+        $construction = $realEstate->construction()->firstOrNew();
+        $construction->fill([
+            'title' => filled($constructionData['title'] ?? null)
+                ? $constructionData['title']
+                : 'Andamento da Obra',
+            'reference_month' => $constructionData['reference_month'] ?? null,
+            'overall_progress' => $constructionData['overall_progress'] ?? 0,
+        ]);
+        $realEstate->construction()->save($construction);
+
+        $steps = collect($validated['steps'] ?? [])
+            ->filter(static fn (array $step) => filled(trim($step['name'] ?? '')))
+            ->values()
+            ->map(static fn (array $step, int $index) => [
+                'name' => trim($step['name']),
+                'progress' => $step['progress'] ?? 0,
+                'order' => $step['order'] ?? $index,
+            ]);
+
+        $construction->steps()->delete();
+        $construction->steps()->createMany($steps->all());
+    }
+
+    private function storeImage(UploadedFile $file, ThemeManager $themeManager): string
+    {
+        $path = sprintf(
+            'admin/uploads/images/templates/%s/%s/real-estate',
+            $themeManager->current() ?? 'default',
+            $themeManager->variation() ?? 'default'
+        );
+        $filename = Str::uuid().'.'.$file->extension();
+        $storedPath = Storage::disk('public')->putFileAs($path, $file, $filename);
+
+        if ($storedPath === false) {
+            throw new \RuntimeException('Não foi possível salvar a imagem do imóvel.');
+        }
+
+        return $storedPath;
+    }
+
+    private function deleteStoredImages(array $paths): void
+    {
+        foreach (array_filter($paths) as $path) {
+            if (! Storage::disk('public')->delete($path)) {
+                Log::warning('Não foi possível remover uma imagem de imóvel.', [
+                    'path' => $path,
+                ]);
+            }
+        }
+    }
+
+    private function authorizeAction(string $action): void
+    {
+        $settingTheme = (new SettingThemeRepository)->settingTheme();
+
+        abort_unless(
+            checkPermission('realEstates', 'imoveis.'.$action, $settingTheme) === true,
+            403
+        );
     }
 }

@@ -536,6 +536,14 @@
                     ])
                 @endif
 
+                @if (in_array('realEstates', $homeModules, true) && ($isSuper || $user->can('imoveis.visualizar') || $user->can('usuario.tornar usuario master')))
+                    @include('admin.components.dashboard-card', [
+                        'route' => route('admin.dashboard.realEstate.index'),
+                        'icon' => 'mdi-home-city-outline',
+                        'title' => 'Imóveis'
+                    ])
+                @endif
+
                 @if (in_array('topics', $homeModules, true) && ($isSuper || $user->can('topico.visualizar') || $user->can('usuario.tornar usuario master')))
                     @include('admin.components.dashboard-card', [
                         'route' => route('admin.dashboard.topic.index'),

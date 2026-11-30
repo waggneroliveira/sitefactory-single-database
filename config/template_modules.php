@@ -184,6 +184,7 @@ return [
             'tp-01' => [
                 'home' => [
                     'slides',
+                    'realEstates',
                     'topics',
                     'statute',
                     'letsgo',
@@ -217,6 +218,7 @@ return [
             'tp-01' => [
                 'home' => [
                     'slides',
+                    'realEstates',
                     'topics',
                     'statute',
                     'letsgo',

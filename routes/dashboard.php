@@ -35,6 +35,7 @@ use App\Http\Controllers\PopUpController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductGalleryController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SeoGoogleController;
 use App\Http\Controllers\ServiceItemController;
@@ -50,6 +51,7 @@ use App\Http\Controllers\TemplateThemeController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantGoogleSearchConsoleController;
 use App\Http\Controllers\TopicController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\VideoController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EnsureTenantForAdmin;
@@ -183,6 +185,14 @@ Route::prefix('painel/')->group(function () {
         ->name('admin.dashboard.slide.destroySelected');
         Route::post('slides/sorting', [SlideController::class, 'sorting'])
         ->name('admin.dashboard.slide.sorting');
+        // IMOVEIS E ETIQUETAS
+        Route::resource('imoveis', RealEstateController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->names('admin.dashboard.realEstate')
+        ->parameters(['imoveis' => 'realEstate']);
+        Route::resource('tags', TagController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->names('admin.dashboard.tag');
         //TOPICOS
         Route::resource('topico', TopicController::class)
         ->names('admin.dashboard.topic')
