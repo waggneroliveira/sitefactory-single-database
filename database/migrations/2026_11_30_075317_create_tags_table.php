@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('tenant_id')
+                ->constrained('tenants')
+                ->cascadeOnDelete();
             $table->string('name')->unique();
             $table->string('slug')->unique();
             $table->boolean('active')->default(0);

@@ -26,6 +26,8 @@ use App\Models\PopUp;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductGallery;
+use App\Models\RealEstate;
+use App\Models\RealEstateSection;
 use App\Models\Report;
 use App\Models\ServiceItem;
 use App\Models\ServiceLocation;
@@ -137,6 +139,8 @@ class HomePageService
         $benefitForEnterprises = $benefits->get('enterprise', collect());
         $lineOfTimes = LineOfTime::active()->get();
         $impactSections = ImpactSection::with('metrics')->active()->get();
+        $realEstateSection = RealEstateSection::active()->first();
+        $realEstates = RealEstate::with(['tag', 'construction'])->active()->get();
 
         $blogSuperHighlights = Blog::whereHas('category', function($active){
             $active->where('active', 1);
@@ -279,6 +283,8 @@ class HomePageService
             'galleries',
             'planCategories',
             'plans',
+            'realEstateSection',
+            'realEstates',
         );
     }
 

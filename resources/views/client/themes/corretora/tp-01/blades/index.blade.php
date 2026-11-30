@@ -174,15 +174,29 @@
     <!-- IMÓVEIS EM DESTAQUE / DIVULGAÇÃO -->
     <section id="imoveis" class="section-padding mt-5">
         <div class="container">
-            <div class="text-start mb-5">
-                <span class="font-changa font-18 font-semibold color-green mb-2 text-uppercase">
-                Destaques
-                </span>
-                <h2 class="font-changa font-40 font-bold mb-2 color-yellow section-title">Empreendimentos em Destaque</h2>
-                <p class="font-changa font-15 font-regular text-muted text-start section-subtitle">Confira nossos empreendimentos mais procurados com as melhores oportunidades do mercado</p>
-            </div>
+            @if (isset($realEstateSection) && (!empty($realEstateSection->tag) || !empty($realEstateSection->title) || !empty($realEstateSection->description)))
+                <div class="text-start mb-5">
+                    @if (!empty($realEstateSection->tag))
+                        <span class="font-changa font-18 font-semibold color-green mb-2 text-uppercase">
+                            {{ $realEstateSection->tag }}
+                        </span>
+                    @endif
+
+                    @if (!empty($realEstateSection->title))
+                        <h2 class="font-changa font-40 font-bold mb-2 color-yellow section-title">
+                            {{ $realEstateSection->title }}
+                        </h2>
+                    @endif
+
+                    @if (!empty($realEstateSection->description))
+                        <p class="font-changa font-15 font-regular text-muted text-start section-subtitle">
+                            {{ $realEstateSection->description }}
+                        </p>
+                    @endif
+                </div>
+            @endif
             <div class="row g-4">
-                @includeIf('client.components.imovel-box.tp-01')
+                @includeIf('client.components.imovel-box.tp-01')    
             </div>
             <!-- chamada extra -->
             <div class="text-center text-lg-end mt-5">

@@ -10,6 +10,9 @@ return new class extends Migration
     {
         Schema::create('real_estate_sections', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('tenant_id')
+                ->constrained('tenants')
+                ->cascadeOnDelete();
             $table->string('title')->nullable();
             $table->string('tag')->nullable();
             $table->string('description')->nullable();

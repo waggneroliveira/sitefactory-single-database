@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('real_estates', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('tenant_id')
+                ->constrained('tenants')
+                ->cascadeOnDelete();
             $table->foreignId('tag_id')
             ->nullable()
             ->constrained('tags')
@@ -23,6 +26,8 @@ return new class extends Migration
             $table->string('feature_price_title')->nullable();
             $table->decimal('feature_price', 10, 2)->nullable();
             $table->text('maps')->nullable();
+            $table->boolean('active')->default(0);
+            $table->boolean('highlights')->default(0);
 
             // about
             $table->string('about_title')->nullable();
