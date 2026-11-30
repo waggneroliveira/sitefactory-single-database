@@ -12,6 +12,8 @@
         : [];
     $steps = old('steps', $storedSteps);
     $textareaId = $textareaId ?? 'property-description-' . $formId;
+    $aboutTextareaId = 'property-about-text-' . $formId;
+    $reasonTextareaId = 'property-reason-text-' . $formId;
 
     $features = is_array($featuresText ?? null)
     ? $featuresText
@@ -94,8 +96,8 @@
             </div>
 
             <div class="col-12 mb-3">
-                <label class="form-label" for="{{ $textareaId}}">Descrição</label>
-                <textarea class="form-control" id="{{ $textareaId}}" name="description" rows="3">{{ old('description', $realEstate?->description) }}</textarea>
+                <label class="form-label" for="{{ $textareaId }}">Descrição</label>
+                <textarea class="form-control ckeditor" id="{{ $textareaId }}" name="description" rows="3">{{ old('description', $realEstate?->description) }}</textarea>
             </div>
 
             <div class="row col-12">
@@ -140,8 +142,8 @@
                 <input class="form-control" name="about_subtitle" value="{{ old('about_subtitle', $realEstate?->about_subtitle) }}" maxlength="255">
             </div>
             <div class="col-12 mb-3">
-                <label class="form-label">Texto</label>
-                <textarea class="form-control" name="about_text" rows="3">{{ old('about_text', $realEstate?->about_text) }}</textarea>
+                <label class="form-label" for="{{ $aboutTextareaId }}">Texto</label>
+                <textarea class="form-control ckeditor" id="{{ $aboutTextareaId }}" name="about_text" rows="3">{{ old('about_text', $realEstate?->about_text) }}</textarea>
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">Imagem</label>
@@ -172,7 +174,7 @@
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">Texto</label>
-                <textarea class="form-control" id="{{ $textareaId }}" name="reason_text" rows="3">{{ old('reason_text', $realEstate?->reason_text) }}</textarea>
+                <textarea class="form-control ckeditor" id="{{ $reasonTextareaId }}" name="reason_text" rows="3">{{ old('reason_text', $realEstate?->reason_text) }}</textarea>
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">Imagem</label>
@@ -237,40 +239,72 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const textareaId = @json($textareaId);
+        const modal = document.getElementById(@json('realestate-' . $formId));
 
-        const textarea = document.getElementById(textareaId);
-
-        if (textarea && !textarea.classList.contains('ckeditor-initialized')) {
-            CKEDITOR.replace(textareaId, {
-                toolbar: [
-                    {
-                        name: 'basicstyles',
-                        items: ['Bold', 'Italic', 'Underline']
-                    },
-                    {
-                        name: 'paragraph',
-                        items: [
-                            'NumberedList',
-                            'BulletedList',
-                            '-',
-                            'Outdent',
-                            'Indent',
-                            '-',
-                            'Blockquote',
-                            '-',
-                            'JustifyLeft',
-                            'JustifyCenter',
-                            'JustifyRight',
-                            'JustifyBlock'
-                        ]
-                    },
-                ],
-                height: 200
-            });
-
-            textarea.classList.add('ckeditor-initialized');
+        if (!modal) {
+            return;
         }
+
+        function initializeEditors(container) {
+            if (!container || !window.CKEDITOR) {
+                return;
+            }
+
+            container.querySelectorAll('textarea.ckeditor').forEach(function (textarea) {
+                const instance = window.CKEDITOR.instances[textarea.id];
+
+                if (textarea.classList.contains('ckeditor-initialized') && instance) {
+                    return;
+                }
+
+                if (instance) {
+                    instance.destroy(true);
+                }
+
+                window.CKEDITOR.replace(textarea.id, {
+                    toolbar: [
+                        {
+                            name: 'basicstyles',
+                            items: ['Bold', 'Italic', 'Underline']
+                        },
+                        {
+                            name: 'paragraph',
+                            items: [
+                                'NumberedList',
+                                'BulletedList',
+                                '-',
+                                'Outdent',
+                                'Indent',
+                                '-',
+                                'Blockquote',
+                                '-',
+                                'JustifyLeft',
+                                'JustifyCenter',
+                                'JustifyRight',
+                                'JustifyBlock'
+                            ]
+                        },
+                    ],
+                    height: 200
+                });
+
+                textarea.classList.add('ckeditor-initialized');
+            });
+        }
+
+        modal.addEventListener('shown.bs.modal', function () {
+            initializeEditors(modal.querySelector('.tab-pane.active'));
+        });
+
+        modal.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (tab) {
+            tab.addEventListener('shown.bs.tab', function (event) {
+                const pane = modal.querySelector(event.target.dataset.bsTarget);
+
+                if (pane) {
+                    initializeEditors(pane);
+                }
+            });
+        });
     });
 
     document.addEventListener('input', function (e) {

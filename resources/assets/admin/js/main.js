@@ -85,6 +85,7 @@ userSelect && userSelect.forEach(e => {
 }), document.addEventListener("DOMContentLoaded", function() {
     document.querySelectorAll(".modal").forEach(e => {
         e.addEventListener("shown.bs.modal", function() {
+            if (e.hasAttribute("data-ckeditor-configured")) return;
             const t = e.querySelector("textarea");
             t && !CKEDITOR.instances[t.id] && CKEDITOR.replace(t.id, {
                 allowedContent: !1,

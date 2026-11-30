@@ -881,7 +881,7 @@
         <script src="{{ asset('build/admin/js/libs/apexcharts/apexcharts.min.js') }}"></script>
         <script src="{{ asset('build/admin/js/libs/dropify/js/dropify.min.js') }}"></script>
         <script src="{{ asset('build/admin/js/pages/form-fileuploads.init.js') }}"></script>
-        <script src="{{ asset('build/admin/js/main.js') }}"></script>
+        <script src="{{ asset('build/admin/js/main.js') }}?v={{ filemtime(public_path('build/admin/js/main.js')) }}"></script>
 
 
         <!-- Dashboard 2 init -->

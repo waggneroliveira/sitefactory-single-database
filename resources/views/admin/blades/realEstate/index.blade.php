@@ -215,7 +215,7 @@
 </div>
 
 @if ($canCreate)
-    <div class="modal fade real-estate-modal" id="realestate-create" tabindex="-1" aria-hidden="true">
+    <div class="modal fade real-estate-modal" id="realestate-create" data-ckeditor-configured tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-light">
@@ -241,7 +241,7 @@
 
 @foreach ($realEstates as $realEstate)
     @if ($canEdit)
-        <div class="modal fade real-estate-modal" id="realestate-edit-{{ $realEstate->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal fade real-estate-modal" id="realestate-edit-{{ $realEstate->id }}" data-ckeditor-configured tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header bg-light">
@@ -293,14 +293,10 @@
                             <label class="form-label">Nome *</label>
                             <input class="form-control" name="name" value="{{ old('name') }}" required maxlength="255">
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Slug <small class="text-muted">(opcional; gerado automaticamente)</small></label>
-                            <input class="form-control" name="slug" value="{{ old('slug') }}" maxlength="255">
-                        </div>
-                        <div class="mb-3">
+                        {{-- <div class="mb-3">
                             <label class="form-label">Ordem</label>
                             <input class="form-control" name="sorting" type="number" value="{{ old('sorting', 0) }}">
-                        </div>
+                        </div> --}}
                         <div class="form-check">
                             <input class="form-check-input" id="tag-active-create" name="active" type="checkbox" value="1" @checked(old('active'))>
                             <label class="form-check-label" for="tag-active-create">Etiqueta ativa</label>
