@@ -45,6 +45,13 @@ class RealEstateController extends Controller
         $validated = $this->validateRealEstate($request);
         $data = $this->prepareRealEstateData($validated);
         $newImages = [];
+        if (!empty($data['feature_price'])) {
+            $data['feature_price'] = str_replace(
+                ',',
+                '.',
+                str_replace('.', '', $data['feature_price'])
+            );
+        }
 
         try {
             DB::transaction(function () use ($request, $themeManager, $data, $validated, &$newImages) {
@@ -78,6 +85,13 @@ class RealEstateController extends Controller
         $data = $this->prepareRealEstateData($validated);
         $newImages = [];
         $oldImages = [];
+        if (!empty($data['feature_price'])) {
+            $data['feature_price'] = str_replace(
+                ',',
+                '.',
+                str_replace('.', '', $data['feature_price'])
+            );
+        }
 
         try {
             DB::transaction(function () use (
@@ -150,7 +164,7 @@ class RealEstateController extends Controller
             'description' => ['nullable', 'string'],
             'features' => ['nullable', 'string'],
             'feature_price_title' => ['nullable', 'string', 'max:255'],
-            'feature_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'feature_price' => ['nullable', 'string'],
             'maps' => ['nullable', 'string'],
             'about_title' => ['nullable', 'string', 'max:255'],
             'about_subtitle' => ['nullable', 'string', 'max:255'],

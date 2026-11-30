@@ -11,6 +11,7 @@
         ])->all()
         : [];
     $steps = old('steps', $storedSteps);
+    $textareaId = $textareaId ?? 'property-description-' . $formId;
 
     if (empty($steps)) {
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
@@ -59,8 +60,21 @@
                 </select>
             </div>
             <div class="col-12 mb-3">
-                <label class="form-label" for="property-description-{{ $formId }}">Descrição</label>
-                <textarea class="form-control" id="property-description-{{ $formId }}" name="description" rows="3">{{ old('description', $realEstate?->description) }}</textarea>
+                <label class="form-label" for="{{ $textareaId}}">Descrição</label>
+                <textarea class="form-control" id="{{ $textareaId}}" name="description" rows="3">{{ old('description', $realEstate?->description) }}</textarea>
+
+                <div class="mb-3">
+                <label for="{{ $textareaId }}" class="form-label">
+                    Descrição
+                </label>
+{{-- 
+                <textarea
+                    name="description"
+                    id="{{ $textareaId }}"
+                    placeholder="Texto"
+                    class="form-control"
+                    rows="8">{!! isset($slide->description) ? $slide->description : '' !!}</textarea> --}}
+            </div>
             </div>
             <div class="col-md-8 mb-3">
                 <label class="form-label" for="property-features-{{ $formId }}">Características</label>
@@ -71,11 +85,27 @@
                 <label class="form-label" for="property-price-title-{{ $formId }}">Título do preço</label>
                 <input class="form-control mb-3" id="property-price-title-{{ $formId }}" name="feature_price_title" value="{{ old('feature_price_title', $realEstate?->feature_price_title) }}" maxlength="255">
                 <label class="form-label" for="property-price-{{ $formId }}">Preço em destaque</label>
-                <input class="form-control" id="property-price-{{ $formId }}" name="feature_price" type="number" step="0.01" min="0" value="{{ old('feature_price', $realEstate?->feature_price) }}">
+                <input class="form-control money-mask" id="property-price-{{ $formId }}" name="feature_price" type="text" placeholder="R$ 0,00" value="{{ isset($realEstate->feature_price) ? number_format($realEstate->feature_price, 2, ',', '.') : '' }}">
+
             </div>
             <div class="col-12 mb-3">
-                <label class="form-label" for="property-maps-{{ $formId }}">Mapa ou código de incorporação</label>
-                <textarea class="form-control" id="property-maps-{{ $formId }}" name="maps" rows="3">{{ old('maps', $realEstate?->maps) }}</textarea>
+                {{-- <label class="form-label" for="property-maps-{{ $formId }}">Mapa ou código de incorporação</label>
+                <textarea class="form-control" id="property-maps-{{ $formId }}" name="maps" rows="3">{{ old('maps', $realEstate?->maps) }}</textarea> --}}
+
+                    <div class="col-12">
+                        <label for="property-maps-{{ $formId }}" class="form-label">Mapa ou código de incorporação</label>
+                        <input type="text" name="maps" class="form-control" id="property-maps-{{ $formId }}"
+                        value="{{ old('maps', $realEstate?->maps) }}" placeholder="Mapa">
+                        <div class="instructions">
+                            <h5>Como usar:</h5>
+                            <ol>
+                                <li>Vá ao Google Maps e encontre o local desejado</li>
+                                <li>Clique no botão "Compartilhar" e depois em "Incorporar um mapa"</li>
+                                <li>Selecione e copie todo o código iframe</li>
+                                <li>Cole o código no campo acima - o link será extraído automaticamente</li>
+                            </ol>
+                        </div>
+                    </div>
             </div>
         </div>
     </div>
@@ -186,3 +216,57 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const textareaId = @json($textareaId);
+
+        const textarea = document.getElementById(textareaId);
+
+        if (textarea && !textarea.classList.contains('ckeditor-initialized')) {
+            CKEDITOR.replace(textareaId, {
+                toolbar: [
+                    {
+                        name: 'basicstyles',
+                        items: ['Bold', 'Italic', 'Underline']
+                    },
+                    {
+                        name: 'paragraph',
+                        items: [
+                            'NumberedList',
+                            'BulletedList',
+                            '-',
+                            'Outdent',
+                            'Indent',
+                            '-',
+                            'Blockquote',
+                            '-',
+                            'JustifyLeft',
+                            'JustifyCenter',
+                            'JustifyRight',
+                            'JustifyBlock'
+                        ]
+                    },
+                ],
+                height: 200
+            });
+
+            textarea.classList.add('ckeditor-initialized');
+        }
+    });
+
+    document.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('money-mask')) {
+            return;
+        }
+
+        let value = e.target.value.replace(/\D/g, '');
+
+        value = (Number(value) / 100).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        e.target.value = value;
+    });
+</script>
