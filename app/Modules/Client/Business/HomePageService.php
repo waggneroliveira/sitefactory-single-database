@@ -140,7 +140,7 @@ class HomePageService
         $lineOfTimes = LineOfTime::active()->get();
         $impactSections = ImpactSection::with('metrics')->active()->get();
         $realEstateSection = RealEstateSection::active()->first();
-        $realEstates = RealEstate::with(['tag', 'construction'])->active()->get();
+        $realEstates = RealEstate::with(['tag', 'construction'])->where('highlights', 1)->active()->get();
 
         $blogSuperHighlights = Blog::whereHas('category', function($active){
             $active->where('active', 1);

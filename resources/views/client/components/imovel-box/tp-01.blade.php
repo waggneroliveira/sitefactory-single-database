@@ -1,16 +1,16 @@
 <!-- Card 1 -->
-@for($i = 0; $i < 4; $i++)              
+@foreach($realEstates as $realEstate)
     <div class="col-md-6 col-lg-3">
         <div class="card bg-transparent border-1 shadow-sm card-shadow h-100">
             <div class="image position-relative">
                 <div class="status d-flex justify-content-between align-items-start position-absolute">
-                    <span class="badge badge-featured rounded-2 text-uppercase font-changa font-12 font-semibold color-yellow"></i> Lançamento</span>
+                    <span class="badge badge-featured rounded-2 text-uppercase font-changa font-12 font-semibold color-yellow"></i> {{$realEstate->tag}}</span>
                 </div>
                 <img src="{{asset('build/client/themes/corretora/tp-01/images/slide.jpg')}}" class="card-img-top property-img" alt="Apartamento moderno">
             </div>
             <div class="card-body bg-transparent">
-                <h5 class="card-title font-changa font-15 font-semibold color-yellow my-0">Apê Alto Padrão – Vila Nova</h5>
-                <p class="card-text text-muted small"> R. das Acácias, 455</p>
+                <h5 class="card-title font-changa font-15 font-semibold color-yellow my-0">{{$realEstate->title}}</h5>
+                <p class="card-text text-muted small"> {{$realEstate->description}}</p>
                 <div class="d-flex gap-3 mb-3 small">
                     <span><i class="bi bi-arrows-expand"></i> 84m²</span>
                     <span><i class="bi bi-bed"></i> 3</span>
@@ -26,4 +26,4 @@
             </div>
         </div>
     </div>
-@endfor
+@endforeach         
