@@ -8,6 +8,23 @@
     $canDelete = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.remover');
 @endphp
 
+<style>
+    .real-estate-modal .modal-dialog {
+        height: calc(100% - 1rem);
+        margin: 0.5rem auto;
+    }
+
+    .real-estate-modal .modal-content {
+        height: 100%;
+        overflow-y: scroll;
+    }
+
+    .real-estate-modal .modal-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+</style>
+
 <div class="content-page">
     <div class="content">
         <div class="container-fluid">
@@ -198,7 +215,7 @@
 </div>
 
 @if ($canCreate)
-    <div class="modal fade" id="realestate-create" tabindex="-1" aria-hidden="true">
+    <div class="modal fade real-estate-modal" id="realestate-create" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-light">
@@ -224,7 +241,7 @@
 
 @foreach ($realEstates as $realEstate)
     @if ($canEdit)
-        <div class="modal fade" id="realestate-edit-{{ $realEstate->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal fade real-estate-modal" id="realestate-edit-{{ $realEstate->id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header bg-light">
