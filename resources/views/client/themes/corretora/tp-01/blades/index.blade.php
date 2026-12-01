@@ -206,7 +206,15 @@
     </section>
 
     <section id="feature-banner">
-        @includeIf('client.components.feature-banner.tp-01')    
+        @php
+            $centerAnnouncements = $announcements['center-content'] ?? collect();
+        @endphp
+
+        @if ($centerAnnouncements->isNotEmpty())
+            @includeIf('client.components.announcement.feature-banner.tp-01', [
+                'announcements' => $centerAnnouncements
+            ])
+        @endif
     </section>   
     
     @includeIf('client.components.about.tp-01') 

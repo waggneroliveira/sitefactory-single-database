@@ -651,26 +651,92 @@
 
         </div>
 
+        <div class="row">
+            {{-- Title --}}
+            <div class="col-12 col-lg-6 mb-3">
+    
+                <label
+                    for="title-{{ $uid }}"
+                    class="form-label"
+                >
+                    Título
+                </label>
+    
+                <input
+                    type="text"
+                    name="title"
+                    class="form-control"
+                    id="title-{{ $uid }}"
+                    value="{{ old('title', $announcement?->title ?? '') }}"
+                    placeholder="Título"
+                >
+    
+            </div>
+    
+            {{-- SubTitle --}}
+            <div class="col-12 col-lg-6 mb-3">
+    
+                <label
+                    for="subtitle-{{ $uid }}"
+                    class="form-label"
+                >
+                    SubTítulo
+                </label>
+    
+                <input
+                    type="text"
+                    name="subtitle"
+                    class="form-control"
+                    id="subtitle-{{ $uid }}"
+                    value="{{ old('subtitle', $announcement?->subtitle ?? '') }}"
+                    placeholder="SubTítulo"
+                >
+    
+            </div>
+        </div>
 
-        {{-- Link --}}
-        <div class="col-12 mb-3">
-
-            <label
-                for="link-{{ $uid }}"
-                class="form-label"
-            >
-                Link
-            </label>
-
-            <input
-                type="text"
-                name="link"
-                class="form-control"
-                id="link-{{ $uid }}"
-                value="{{ old('link', $announcement?->link ?? '') }}"
-                placeholder="Link"
-            >
-
+        <div class="row">
+            {{-- Link --}}
+            <div class="col-12 col-lg-8 mb-3">
+    
+                <label
+                    for="link-{{ $uid }}"
+                    class="form-label"
+                >
+                    Link
+                </label>
+    
+                <input
+                    type="text"
+                    name="link"
+                    class="form-control"
+                    id="link-{{ $uid }}"
+                    value="{{ old('link', $announcement?->link ?? '') }}"
+                    placeholder="Link"
+                >
+    
+            </div>
+    
+            {{-- nome Botao --}}
+            <div class="col-12 col-lg-4 mb-3">
+    
+                <label
+                    for="description-{{ $uid }}"
+                    class="form-label"
+                >
+                    Nome do botão
+                </label>
+    
+                <input
+                    type="text"
+                    name="description"
+                    class="form-control"
+                    id="description-{{ $uid }}"
+                    value="{{ old('description', $announcement?->description ?? '') }}"
+                    placeholder="Nome do botão"
+                >
+    
+            </div>
         </div>
 
 

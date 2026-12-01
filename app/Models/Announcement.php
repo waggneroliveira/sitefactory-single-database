@@ -15,6 +15,9 @@ class Announcement extends Model
     use Notifiable, HasFactory, LogsActivity;
     
     protected $fillable = [
+        'title',
+        'subtitle',
+        'description',
         'link',
         'path_image',
         'path_image_mobile',
