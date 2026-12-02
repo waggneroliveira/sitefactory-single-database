@@ -478,27 +478,7 @@
                 
                 <div class="col-lg-3 col-md-6 col-12 text-start">
 
-                    <div class="h5 text-color-footer mb-1 font-changa font-16 font-bold map-footer">Newsletter</div>
-                    <div class="news_letter">
-                        <p class="text-color-footer font-15">Inscreva-se e seja o primeiro a receber promoções incríveis</p>
-                        
-                        <form id="newsletter-form" action="{{ route('send-newsletter') }}" method="POST">
-                            @csrf
-
-                            <div class="form-group">
-                                <input type="email" id="email" name="email" class="form-control" placeholder="Informe seu email" required>
-
-                                <button type="submit" class="btn" aria-label="subscribe">
-                                    <i class="bi bi-send-fill"></i>
-                                </button>
-                            </div>
-
-                            <label class="text-color-footer font-12 d-flex justify-content-start gap-1 align-items-center mt-2">
-                                <input name="term_privacy" type="checkbox" id="privacy-policy" required>
-                                Concordo com a Política de Privacidade da Whiweb.
-                            </label>
-                        </form>
-                    </div>
+                    @includeIf('client.components.newsletter.tp-01') 
 
                 </div>
             </div>
@@ -604,50 +584,6 @@
     <script src="{{ asset('build/client/lgpd/script.js') }}"></script>
     <script src="{{ asset('build/client/themes/corretora/tp-01/js/default.js') }}"></script>
     <script src="{{ asset('build/client/js/default.js') }}"></script>
-
-    <script>
-        function showToast(t) {
-            const e = document.getElementById("cta-toast"),
-                o = document.getElementById("toast-message");
-            e && o && (o.textContent = t, e.classList.add("show"), setTimeout(() => {
-                e.classList.remove("show")
-            }, 2500))
-        }
-
-        document.getElementById('newsletter-form').addEventListener('submit', async function (event) {
-            event.preventDefault();
-
-            const form = this;
-            const button = form.querySelector('button[type="submit"]');
-
-            button.disabled = true;
-
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: new FormData(form)
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    showToast(data.message);
-                    form.reset();
-                } else {
-                    showToast(data.message ?? 'Não foi possível realizar o cadastro.');
-                }
-            } catch (error) {
-                showToast('Ocorreu um erro. Tente novamente.');
-            } finally {
-                button.disabled = false;
-            }
-        });
-    </script>
 
 </body>
 </html>

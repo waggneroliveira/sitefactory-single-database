@@ -66,7 +66,7 @@ class AboutPageService
         });
 
         return [
-            'about' => About::active()->first(),
+            'abouts' => About::active()->get(),
             'topics' => Topic::active()->sorting()->get(),
             'benefitTopics' => BenefitTopic::active()->sorting()->get(),
             'partners' => Partner::active()->sorting()->get(),
