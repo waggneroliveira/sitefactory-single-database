@@ -1,6 +1,6 @@
 <div class="position-relative col-12">
     <!-- Carrossel Infinito (Estilo Timeline Continuous) -->
-    <div class="swiper partners-swiper overflow-hidden mt-5">
+    <div class="swiper partners-swiper overflow-hidden my-4">
         <div class="swiper-wrapper ease-linear-wrapper">
             @foreach ($partners as $partner)
                 <div class="swiper-slide d-flex justify-content-center align-items-center">

@@ -416,6 +416,12 @@
         @yield('content') 
     </main>
 
+    <!-- Toast de Notificação -->
+    <div id="cta-toast" class="cta-toast">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toast-message">Copiado com sucesso!</span>
+    </div>
+
     {{-- footer tp-01 --}}
     <footer class="bg-footer border-top pt-3 pt-lg-5 pb-3">
         <div class="container">
@@ -524,7 +530,7 @@
                         <div class="d-flex justify-content-center justify-content-lg-end align-items-center gap-3">
                             <a href="http://whiweb.com.br/" target="_blank" rel="noopener noreferrer" class="text-color-footer text-decoration-none d-flex align-items-center gap-2">
                                 <span class="font-13">Sistema</span>
-                                <img src="{{asset('build/client/themes/default/images/corretora.png')}}" title="Whi Web" alt="WHI Web" height="50" class="logo-system" loading="lazy">
+                                <img src="{{asset('build/client/themes/default/images/whi-web.png')}}" title="Whi Web" alt="WHI Web" height="50" class="logo-system" loading="lazy">
                             </a>
 
                             <span class="text-color-footer opacity-50">|</span>
@@ -587,8 +593,8 @@
             </div>
         </div>
     </div>
-    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
     <script src="https://cdn.ckeditor.com/4.22.1/basic/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
@@ -598,6 +604,50 @@
     <script src="{{ asset('build/client/lgpd/script.js') }}"></script>
     <script src="{{ asset('build/client/themes/corretora/tp-01/js/default.js') }}"></script>
     <script src="{{ asset('build/client/js/default.js') }}"></script>
+
+    <script>
+        function showToast(t) {
+            const e = document.getElementById("cta-toast"),
+                o = document.getElementById("toast-message");
+            e && o && (o.textContent = t, e.classList.add("show"), setTimeout(() => {
+                e.classList.remove("show")
+            }, 2500))
+        }
+
+        document.getElementById('newsletter-form').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const form = this;
+            const button = form.querySelector('button[type="submit"]');
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new FormData(form)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showToast(data.message);
+                    form.reset();
+                } else {
+                    showToast(data.message ?? 'Não foi possível realizar o cadastro.');
+                }
+            } catch (error) {
+                showToast('Ocorreu um erro. Tente novamente.');
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
 
 </body>
 </html>
