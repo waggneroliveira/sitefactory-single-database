@@ -282,6 +282,7 @@ return [
             'services' => 4,
             'blog_categories' => 1,
             'blog' => 1,
+            'videos' => 1,
         ],
 
     ],
