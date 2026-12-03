@@ -15,9 +15,10 @@
 
     @includeIf('client.components.partner-box.tp-01')
 
+    @includeIf('client.components.videos.tp-01')
+    
     @includeIf('client.components.representative.tp-01')
 
-    @includeIf('client.components.videos.tp-01')
     
     @if (isset($serviceLocation))
         <section id="coverage-section" class="coverage-section py-5 position-relative">

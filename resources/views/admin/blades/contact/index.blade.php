@@ -40,7 +40,7 @@
                                                 <button type="button" class="btn btn-primary text-black waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#contact-create"><i class="mdi mdi-plus-circle me-1"></i> {{__('dashboard.btn_create')}}</button>
                                             @endif
                                             <!-- Modal -->
-                                            <div class="modal fade" id="contact-create" tabindex="-1" role="dialog" aria-hidden="true">
+                                            <div class="modal fade" id="contact-create" data-ckeditor-configured tabindex="-1" role="dialog" aria-hidden="true">
                                                 <div class="contact modal-dialog modal-dialog-centered" style="max-width: 1260px;">
                                                     <div class="modal-content">
                                                         <div class="modal-header bg-light">
@@ -109,7 +109,7 @@
                                                     Auth::user()->can('contato.visualizar') &&
                                                     Auth::user()->can('contato.editar')) 
                                                         <button data-bs-toggle="modal" data-bs-target="#contact-edit-{{$contact->id}}" class="tabledit-edit-button btn btn-primary text-black" style="padding: 2px 8px;width: 30px"><span class="mdi mdi-pencil"></span></button>
-                                                        <div class="modal fade" id="contact-edit-{{$contact->id}}" tabindex="-1" role="dialog" aria-hidden="true">
+                                                        <div class="modal fade" id="contact-edit-{{$contact->id}}" data-ckeditor-configured tabindex="-1" role="dialog" aria-hidden="true">
                                                             <div class="contact modal-dialog modal-dialog-centered" style="max-width: 1260px;">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header bg-light">

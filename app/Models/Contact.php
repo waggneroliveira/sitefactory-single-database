@@ -38,6 +38,10 @@ class Contact extends Model
         'link_youtube',
         'link_face',
         'link_tik_tok',
+        'section_contact_title',
+        'section_contact_description',
+        'section_contact_btn_title',
+        'section_contact_link'
     ];
 
     public function getActivitylogOptions(): LogOptions

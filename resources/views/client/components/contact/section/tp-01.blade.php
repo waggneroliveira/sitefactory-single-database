@@ -9,20 +9,22 @@
     
                     <div class="text-white">
                         <h3 class="font-changa font-28 font-bold mb-1">
-                            Fale agora com um especialista
+                            {{$contact->section_contact_title}}
                         </h3>
     
-                        <p class="mb-0 font-changa font-15 font-regular text-white-50">
-                            Descubra como investir com a SCR garante retornos duradouros.
-                        </p>
+                        <div class="mb-0 font-changa font-15 font-regular text-white-50">
+                            {!!$contact->section_contact_description!!}
+                        </div>
                     </div>
     
                 </div>
     
                 <!-- Botão -->
-                <div class="text-center">
-                    <a href="#" class="bg-button-one text-decoration-none color-button-one px-5 py-3 rounded-3 font-changa font-15 font-regular">Investir agora <i class="bi bi-chevron-right"></i></a>
-                </div>
+                @if ($contact->section_contact_link)                    
+                    <div class="text-center">
+                        <a href="{{$contact->section_contact_link}}" target="_blank" rel="noopener noreferrer" class="bg-button-one text-decoration-none color-button-one px-5 py-3 rounded-3 font-changa font-15 font-regular">{{$contact->section_contact_btn_title}} <i class="bi bi-chevron-right"></i></a>
+                    </div>
+                @endif
             </div>
         </div>
 
