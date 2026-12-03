@@ -16,6 +16,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DepoimentController;
 use App\Http\Controllers\DirectionController;
+use App\Http\Controllers\DirectionSectionController;
 use App\Http\Controllers\DownloadFichaController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FaqController;
@@ -353,6 +354,10 @@ Route::prefix('painel/')->group(function () {
         Route::post('galeria/sorting', [ProductGalleryController::class, 'sorting'])
         ->name('admin.dashboard.gallery.productGallery.sorting');
         //DIRECTION
+        Route::post('representantes/sessao', [DirectionSectionController::class, 'store'])
+        ->name('admin.dashboard.directionSection.store');
+        Route::put('representantes/sessao/{directionSection}', [DirectionSectionController::class, 'update'])
+        ->name('admin.dashboard.directionSection.update');
         Route::resource('representantes', DirectionController::class)
         ->parameters(['representantes' => 'direction'])
         ->names('admin.dashboard.direction');

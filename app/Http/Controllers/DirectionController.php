@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Direction;
+use App\Models\DirectionSection;
 use App\Repositories\SettingThemeRepository;
 use App\Services\ThemeManager;
 use Illuminate\Http\Request;
@@ -38,9 +39,13 @@ class DirectionController extends Controller
         }
 
         $directions = Direction::sorting()->get();
+        $directionSection = DirectionSection::first();
         $theme = $themeManager;
         $themeData = $themeManager->theme();
-        return view('admin.blades.direction.index', compact('directions', 'theme', 'themeData'));
+        return view(
+            'admin.blades.direction.index',
+            compact('directions', 'directionSection', 'theme', 'themeData')
+        );
     }
 
     public function store(Request $request)

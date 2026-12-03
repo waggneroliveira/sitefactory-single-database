@@ -7,6 +7,7 @@ use App\Models\AdSlot;
 use App\Models\BenefitTopic;
 use App\Models\Contact;
 use App\Models\Direction;
+use App\Models\DirectionSection;
 use App\Models\Partner;
 use App\Models\Report;
 use App\Models\ServiceLocation;
@@ -73,6 +74,7 @@ class AboutPageService
             'contact' => Contact::first(),
             'statute' => Statute::active()->first(),
             'directions' => Direction::active()->sorting()->get(),
+            'directionSection' => DirectionSection::first(),
             'video' => Video::active()->first(),
             'reports' => Report::active()->get(),
             'serviceLocation' => ServiceLocation::active()->first(),

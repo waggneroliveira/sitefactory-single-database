@@ -2,11 +2,11 @@
     <section id="team-section" class="team-section py-5 position-relative">
         <div class="container z-3 position-relative">
             <span class="about-subtitle font-changa font-16 font-bold d-block mb-2 m-auto ms-0 w-50">
-                NOSSA EQUIPE
+                {{$directionSection->subtitle}}
             </span>
 
             <h3 class="about-title font-changa font-50 font-bold color-green mb-3 text-start">
-                Conheça quem faz parte da SCR
+                {{$directionSection->title}}
             </h3>
             <div class="row g-4 mt-4">
                 <!-- Card -->

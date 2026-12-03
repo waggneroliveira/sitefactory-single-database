@@ -1,5 +1,15 @@
 @extends('admin.core.admin')
 @section('content')
+    @php
+        $hasDirectionSectionContent = $directionSection
+            && (filled($directionSection->title) || filled($directionSection->subtitle));
+        $canCreateDirectionSection = Auth::user()->hasRole('Super')
+            || Auth::user()->can('usuario.tornar usuario master')
+            || (Auth::user()->can('representantes.visualizar') && Auth::user()->can('representantes.criar'));
+        $canEditDirectionSection = Auth::user()->hasRole('Super')
+            || Auth::user()->can('usuario.tornar usuario master')
+            || (Auth::user()->can('representantes.visualizar') && Auth::user()->can('representantes.editar'));
+    @endphp
     <div class="content-page">
         <div class="content">
             <!-- Start Content-->
@@ -35,6 +45,74 @@
                                             @endif
                                         </div>
                                         <div class="col-6 d-flex justify-content-end">
+                                            @if ($hasDirectionSectionContent && $canEditDirectionSection)
+                                                <button type="button" class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#direction-section-edit">
+                                                    <i class="mdi mdi-pencil me-1"></i> Editar sessão
+                                                </button>
+                                                <div class="modal fade" id="direction-section-edit" tabindex="-1" role="dialog" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-light">
+                                                                <h4 class="modal-title">Editar sessão de representantes</h4>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                                            </div>
+                                                            <div class="modal-body p-4">
+                                                                <form action="{{ route('admin.dashboard.directionSection.update', ['directionSection' => $directionSection->id]) }}" method="POST">
+                                                                    @csrf
+                                                                    @method('PUT')
+
+                                                                    <div class="mb-3">
+                                                                        <label for="direction-section-title-edit" class="form-label">Título</label>
+                                                                        <input type="text" name="title" id="direction-section-title-edit" class="form-control" value="{{ old('title', $directionSection->title) }}" maxlength="255" required>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label for="direction-section-subtitle-edit" class="form-label">Subtítulo</label>
+                                                                        <input type="text" name="subtitle" id="direction-section-subtitle-edit" class="form-control" value="{{ old('subtitle', $directionSection->subtitle) }}" maxlength="255">
+                                                                    </div>
+
+                                                                    <div class="d-flex justify-content-end gap-2">
+                                                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{{ __('dashboard.btn_cancel') }}</button>
+                                                                        <button type="submit" class="btn btn-primary text-black">{{ __('dashboard.btn_save') }}</button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @elseif (!$hasDirectionSectionContent && $canCreateDirectionSection)
+                                                <button type="button" class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#direction-section-create">
+                                                    <i class="mdi mdi-plus-circle me-1"></i> Cadastrar sessão
+                                                </button>
+                                                <div class="modal fade" id="direction-section-create" tabindex="-1" role="dialog" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-light">
+                                                                <h4 class="modal-title">Cadastrar sessão de representantes</h4>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                                            </div>
+                                                            <div class="modal-body p-4">
+                                                                <form action="{{ route('admin.dashboard.directionSection.store') }}" method="POST">
+                                                                    @csrf
+
+                                                                    <div class="mb-3">
+                                                                        <label for="direction-section-title-create" class="form-label">Título</label>
+                                                                        <input type="text" name="title" id="direction-section-title-create" class="form-control" value="{{ old('title', $directionSection->title ?? '') }}" maxlength="255" required>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label for="direction-section-subtitle-create" class="form-label">Subtítulo</label>
+                                                                        <input type="text" name="subtitle" id="direction-section-subtitle-create" class="form-control" value="{{ old('subtitle', $directionSection->subtitle ?? '') }}" maxlength="255">
+                                                                    </div>
+
+                                                                    <div class="d-flex justify-content-end gap-2">
+                                                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{{ __('dashboard.btn_cancel') }}</button>
+                                                                        <button type="submit" class="btn btn-primary text-black">{{ __('dashboard.btn_create') }}</button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endif
                                             @if (Auth::user()->can('representantes.visualizar') &&
                                             Auth::user()->can('representantes.criar') ||
                                             Auth::user()->can('usuario.tornar usuario master') || 
