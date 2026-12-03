@@ -101,17 +101,20 @@
 {{-- ============================================================
                             HOME
                             ============================================================ --}}
-                            @if ($theme->hasAnyModule(['slides','realEstates','topics','statute','letsgo','impactSection','lineOfTime','faq_session','faq','testimonials','services','gallery','about','advantage','benefits','mission','planNetworkCategory','planNetwork','representatives','videos','service_locations','partner','contact','contact_leads','download_leads']))
+                            @if ($theme->hasAnyModule(['slides','banner_inner','realEstates','topics','statute','letsgo','impactSection','lineOfTime','faq_session','faq','testimonials','services','gallery','about','advantage','benefits','mission','planNetworkCategory','planNetwork','representatives','videos','service_locations','partner','contact','contact_leads','download_leads']))
                                 <li class="menu-item">
                                     <a href="#menuDashboards" data-bs-toggle="collapse" class="menu-link">
                                         <span class="menu-icon"><i class="mdi mdi-home"></i></span>
                                         <span class="menu-text">Home</span>
-                                        <span class="badge btn-green-whi rounded-pill ms-auto text-dark">{{ collect(['slides','realEstates','topics','statute','letsgo','impactSection','lineOfTime','faq_session','faq','testimonials','services','gallery','about','advantage','benefits','mission','planNetworkCategory','planNetwork','representatives','videos','service_locations','partner','contact','contact_leads','download_leads'])->filter(fn ($module) => $theme->hasModule($module))->count() }}</span>
+                                        <span class="badge btn-green-whi rounded-pill ms-auto text-dark">{{ collect(['slides','banner_inner','realEstates','topics','statute','letsgo','impactSection','lineOfTime','faq_session','faq','testimonials','services','gallery','about','advantage','benefits','mission','planNetworkCategory','planNetwork','representatives','videos','service_locations','partner','contact','contact_leads','download_leads'])->filter(fn ($module) => $theme->hasModule($module))->count() }}</span>
                                     </a>
                                     <div class="collapse" id="menuDashboards">
                                         <ul class="sub-menu">
                                             @if ($theme->hasModule('slides') && (Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('slide.visualizar')))
                                                 <li class="menu-item"><a href="{{ route('admin.dashboard.slide.index') }}" class="menu-link"><span class="menu-text">Slides</span></a></li>
+                                            @endif
+                                            @if ($theme->hasModule('banner_inner') && (Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('banner interno.visualizar')))
+                                                <li class="menu-item"><a href="{{ route('admin.dashboard.bannerInner.index') }}" class="menu-link"><span class="menu-text">Banners Internos</span></a></li>
                                             @endif
                                             @if ($theme->hasModule('realEstates') && (Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.visualizar')))
                                                 <li class="menu-item"><a href="{{ route('admin.dashboard.realEstate.index') }}" class="menu-link"><span class="menu-text">Imóveis</span></a></li>

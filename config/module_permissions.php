@@ -170,6 +170,16 @@ return [
             'remover',
         ],
     ],
+
+    'banner_inner' => [
+        'permission' => 'banner interno',
+        'actions' => [
+            'criar',
+            'editar',
+            'visualizar',
+            'remover',
+        ],
+    ],
     
     'benefits' => [
         'permission' => 'beneficios',

@@ -184,6 +184,7 @@ return [
             'tp-01' => [
                 'home' => [
                     'slides',
+                    'banner_inner',
                     'realEstates',
                     'topics',
                     'statute',
@@ -230,6 +231,7 @@ return [
                 ],
 
                 'about' => [
+                    'banner_inner',
                     'about', //parametro
                     'benefits',
                     'mission',
@@ -239,17 +241,20 @@ return [
                 ],
 
                 'products' => [
+                    'banner_inner',
                     'brands',
                     'product_categories',
                     'products',
                 ],
 
                 'blog' => [
+                    'banner_inner',
                     'blog_categories',
                     'blog',
                 ],
 
                 'contact' => [
+                    'banner_inner',
                     'contact',
                     'contact_leads',
                     'download_leads',
@@ -283,6 +288,7 @@ return [
             'blog_categories' => 1,
             'blog' => 1,
             'videos' => 1,
+            'banner_inner' => 1,
         ],
 
     ],

@@ -5,6 +5,7 @@ use App\Http\Controllers\BlogSubcategoryController;
 use App\Http\Controllers\AdSlotController;
 use App\Http\Controllers\AdvantageController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\BannerInnerController;
 use App\Http\Controllers\AuditActivityController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordEmailController;
@@ -250,6 +251,11 @@ Route::prefix('painel/')->group(function () {
         Route::resource('adSlot', AdSlotController::class)
         ->names('admin.dashboard.adSlot')
         ->parameters(['adSlot'=>'adSlot']);
+
+        Route::resource('banner-interno', BannerInnerController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->names('admin.dashboard.bannerInner')
+        ->parameters(['banner-interno' => 'bannerInner']);
 
         //BLOG
         Route::resource('blog', BlogController::class)

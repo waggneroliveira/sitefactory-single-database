@@ -2,6 +2,7 @@
 
 namespace App\Modules\Client\Business;
 
+use App\Models\BannerInner;
 use App\Models\Contact;
 use App\Models\Tenant;
 use App\Services\ThemeManager;
@@ -16,6 +17,7 @@ class ContactPageService
         
         return [
             'contact' => Contact::first(),
+            'bannerInner' => BannerInner::first(),
             'theme' => $theme,
             'themeData' => $themeData,
             'tenantTheme' => $tenantTheme,

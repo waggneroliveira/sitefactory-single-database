@@ -4,6 +4,7 @@ namespace App\Modules\Client\Business;
 
 use App\Models\About;
 use App\Models\AdSlot;
+use App\Models\BannerInner;
 use App\Models\BenefitTopic;
 use App\Models\Contact;
 use App\Models\Direction;
@@ -70,6 +71,7 @@ class AboutPageService
             'abouts' => About::active()->get(),
             'topics' => Topic::active()->sorting()->get(),
             'benefitTopics' => BenefitTopic::active()->sorting()->get(),
+            'bannerInner' => BannerInner::first(),
             'partners' => Partner::active()->sorting()->get(),
             'contact' => Contact::first(),
             'statute' => Statute::active()->first(),

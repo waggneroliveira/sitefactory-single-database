@@ -536,6 +536,14 @@
                     ])
                 @endif
 
+                @if ($hasModule('banner_inner') && ($isSuper || $user->can('banner interno.visualizar') || $user->can('usuario.tornar usuario master')))
+                    @include('admin.components.dashboard-card', [
+                        'route' => route('admin.dashboard.bannerInner.index'),
+                        'icon' => 'mdi-image-multiple',
+                        'title' => 'Banners Internos'
+                    ])
+                @endif
+
                 @if (in_array('realEstates', $homeModules, true) && ($isSuper || $user->can('imoveis.visualizar') || $user->can('usuario.tornar usuario master')))
                     @include('admin.components.dashboard-card', [
                         'route' => route('admin.dashboard.realEstate.index'),
