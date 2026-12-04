@@ -181,7 +181,7 @@
     if (!thumbsEl || !topEl || typeof Swiper === "undefined") return;
 
     const thumbsSwiper = new Swiper(".gallery-thumbs", {
-      spaceBetween: 0,
+      spaceBetween: 10,
       slidesPerView: 4,
       freeMode: true,
       watchSlidesProgress: true,
@@ -191,7 +191,7 @@
         360: { slidesPerView: 2.2 },
         680: { slidesPerView: 4 },
         768: { slidesPerView: 4 },
-        1024: { slidesPerView: 4 },
+        1024: { slidesPerView: 6 },
       },
     });
 

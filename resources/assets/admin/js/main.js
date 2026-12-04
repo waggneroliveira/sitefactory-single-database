@@ -26,7 +26,10 @@ $(".btSubmitDeleteItem").on("click", function(e) {
                 showConfirmButton: !1
             })
         }, setTimeout(() => {
-            t.parents("form").submit()
+            const form = t[0].form || t.parents("form").get(0);
+            if (form) {
+                form.requestSubmit ? form.requestSubmit() : form.submit();
+            }
         }, 1e3))
     })
 }), window.onload = function() {

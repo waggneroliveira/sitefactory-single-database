@@ -299,10 +299,10 @@
                                     alt="Imagem da galeria de {{ $realEstate->title }}"
                                     loading="lazy">
                                 <button
-                                    class="btn btn-sm btn-outline-danger w-100 mt-2"
-                                    type="submit"
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger w-100 mt-2 btSubmitDeleteItem"
                                     form="property-gallery-delete-{{ $gallery->id }}"
-                                    onclick="return confirm('Remover esta imagem da galeria?')">
+                                    aria-label="Remover imagem da galeria">
                                     <i class="mdi mdi-delete-outline me-1"></i> Remover
                                 </button>
                             </div>

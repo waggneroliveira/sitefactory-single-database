@@ -324,10 +324,11 @@ a {
 }
 .gallery-thumbs .swiper-slide img{
     transform: scale(1);
+    border: 2px solid transparent;
     transition: all 0.3s ease;            
 }
 .gallery-thumbs .swiper-slide-thumb-active img{
-    transform: scale(1.2);
+    border: 2px solid #000;
     transition: all 0.3s ease;
 }
 .thumbs-width{
