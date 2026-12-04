@@ -117,7 +117,7 @@ class HomePageService
         $sections = ServiceSection::active()->whereIn('section', [
         'testimonial', 'service', 'gallery', 'planNetwork', 'product',
         'pilar', 'advantages_persona', 'advantages_enterprise', 'partners', 'banner_inner',])->get()->keyBy('section');
-        $galleries = ProductGallery::get();
+        $galleries = ProductGallery::whereNull('real_estate_id')->get();
         $serviceLocation = ServiceLocation::active()->first();
         $benefitTopics = BenefitTopic::active()->sorting()->get();
         $planCategories = PlanNetworkCategory::with('plans')->whereHas('plans')->sorting()->active()->get();

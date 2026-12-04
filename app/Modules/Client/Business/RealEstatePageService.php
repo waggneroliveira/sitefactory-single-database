@@ -86,7 +86,11 @@ class RealEstatePageService
     public function getDetailData(string $slug, ThemeManager $themeManager): array
     {
         return [
-            'realEstate' => RealEstate::with(['tag', 'construction.steps'])
+            'realEstate' => RealEstate::with([
+                'tag',
+                'construction.steps',
+                'galleries' => fn ($query) => $query->active()->sorting(),
+            ])
                 ->active()
                 ->where('slug', $slug)
                 ->firstOrFail(),

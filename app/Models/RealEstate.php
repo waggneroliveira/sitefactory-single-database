@@ -87,6 +87,12 @@ class RealEstate extends Model
         return $this->hasOne(PropertyConstruction::class);
     }
 
+    public function galleries()
+    {
+        return $this->hasMany(ProductGallery::class, 'real_estate_id')
+            ->sorting();
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         $activityLogService = new ActivityLogService($this);

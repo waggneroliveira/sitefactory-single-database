@@ -35,7 +35,7 @@ class GalleryImageController extends Controller
             return $check; // retorna view 403
         }
 
-        $galleries = ProductGallery::sorting()->get();
+        $galleries = ProductGallery::whereNull('real_estate_id')->sorting()->get();
         $theme = $themeManager;
         $themeData = $themeManager->theme();
         $serviceSection = ServiceSection::whereIn('section', ['service', 'gallery'])
@@ -78,6 +78,7 @@ class GalleryImageController extends Controller
 
     public function destroy(ProductGallery $productGallery)
     {
+        abort_if($productGallery->real_estate_id !== null, 404);
         Storage::delete(isset($productGallery->file) ? $productGallery->file : '');
         $productGallery->delete();
 
@@ -87,7 +88,9 @@ class GalleryImageController extends Controller
 
     public function destroySelected(Request $request)
     {
-        if($deleted = ProductGallery::whereIn('id', $request->deleteAll)->delete()){
+        if($deleted = ProductGallery::whereNull('real_estate_id')
+            ->whereIn('id', $request->deleteAll)
+            ->delete()){
             return Response::json
             (
                 [
@@ -101,7 +104,7 @@ class GalleryImageController extends Controller
     public function sorting(Request $request)
     {
         foreach($request->arrId as $sorting => $id) {
-            $productGallery = ProductGallery::find($id);
+            $productGallery = ProductGallery::whereNull('real_estate_id')->find($id);
     
             if ($productGallery) {
                 $productGallery->sorting = $sorting;

@@ -332,6 +332,24 @@
                             <button type="submit" class="btn btn-primary">Salvar alterações</button>
                         </div>
                     </form>
+                    <form
+                        id="property-gallery-upload-{{ $realEstate->id }}"
+                        action="{{ route('admin.dashboard.realEstate.gallery.store', ['realEstate' => $realEstate->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'gallery']) }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="d-none">
+                        @csrf
+                    </form>
+                    @foreach ($realEstate->galleries as $gallery)
+                        <form
+                            id="property-gallery-delete-{{ $gallery->id }}"
+                            action="{{ route('admin.dashboard.realEstate.gallery.destroy', ['realEstate' => $realEstate->id, 'productGallery' => $gallery->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'gallery']) }}"
+                            method="POST"
+                            class="d-none">
+                            @csrf
+                            @method('DELETE')
+                        </form>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -524,7 +542,9 @@
             const firstError = @json($errors->keys())[0] || '';
             let tabSelector = null;
 
-            if (firstError.startsWith('construction') || firstError.startsWith('steps')) {
+            if (@json(request('property_tab') === 'gallery') || firstError.startsWith('file')) {
+                tabSelector = '[data-bs-target^="#property-gallery-"]';
+            } else if (firstError.startsWith('construction') || firstError.startsWith('steps')) {
                 tabSelector = '[data-bs-target^="#property-construction-"]';
             } else if (firstError.startsWith('about_') || firstError.startsWith('reason_')) {
                 tabSelector = '[data-bs-target^="#property-content-"]';

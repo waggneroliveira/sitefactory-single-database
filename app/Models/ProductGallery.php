@@ -16,6 +16,7 @@ class ProductGallery extends Model
 
     protected $fillable = [
         'product_id',
+        'real_estate_id',
         'file',
         'sorting',
         'active'
@@ -30,6 +31,11 @@ class ProductGallery extends Model
 
     public function product(){
         return $this->belongsTo(Product::class);
+    }
+
+    public function realEstate()
+    {
+        return $this->belongsTo(RealEstate::class);
     }
 
     public function getActivitylogOptions(): LogOptions

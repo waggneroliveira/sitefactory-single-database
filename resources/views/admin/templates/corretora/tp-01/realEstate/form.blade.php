@@ -32,6 +32,7 @@
     $textareaId = $textareaId ?? 'property-description-' . $formId;
     $aboutTextareaId = 'property-about-text-' . $formId;
     $reasonTextareaId = 'property-reason-text-' . $formId;
+    $galleryUploadFormId = 'property-gallery-upload-' . ($realEstate?->id ?? $formId);
 
     if (empty($steps)) {
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
@@ -60,6 +61,9 @@
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="property-construction-tab-{{ $formId }}" data-bs-toggle="tab" data-bs-target="#property-construction-{{ $formId }}" type="button" role="tab">Andamento da obra</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="property-gallery-tab-{{ $formId }}" data-bs-toggle="tab" data-bs-target="#property-gallery-{{ $formId }}" type="button" role="tab">Galeria</button>
     </li>
 </ul>
 
@@ -261,6 +265,58 @@
                 </div>
             @endforeach
         </div>
+    </div>
+
+    <div class="tab-pane fade" id="property-gallery-{{ $formId }}" role="tabpanel" aria-labelledby="property-gallery-tab-{{ $formId }}">
+        @if ($realEstate?->exists)
+            <div class="border rounded-3 p-3 mb-4">
+                <label class="form-label fw-semibold" for="property-gallery-files-{{ $formId }}">Adicionar imagens</label>
+                <input
+                    class="form-control"
+                    id="property-gallery-files-{{ $formId }}"
+                    type="file"
+                    name="file[]"
+                    form="{{ $galleryUploadFormId }}"
+                    accept="image/*"
+                    multiple
+                    required>
+                <small class="form-text text-muted d-block mt-2">Selecione uma ou mais imagens. O limite é de 2 MB por imagem.</small>
+                <button class="btn btn-primary mt-3" type="submit" form="{{ $galleryUploadFormId }}">
+                    <i class="mdi mdi-upload me-1"></i> Enviar imagens
+                </button>
+            </div>
+
+            <h5 class="mb-3">Imagens cadastradas</h5>
+            @if ($realEstate->galleries->isNotEmpty())
+                <div class="row g-3">
+                    @foreach ($realEstate->galleries as $gallery)
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="border rounded-3 p-2 h-100">
+                                <img
+                                    src="{{ asset('storage/'.$gallery->file) }}"
+                                    class="img-fluid rounded-2 w-100"
+                                    style="height: 150px; object-fit: cover;"
+                                    alt="Imagem da galeria de {{ $realEstate->title }}"
+                                    loading="lazy">
+                                <button
+                                    class="btn btn-sm btn-outline-danger w-100 mt-2"
+                                    type="submit"
+                                    form="property-gallery-delete-{{ $gallery->id }}"
+                                    onclick="return confirm('Remover esta imagem da galeria?')">
+                                    <i class="mdi mdi-delete-outline me-1"></i> Remover
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted mb-0">Ainda não há imagens cadastradas para este imóvel.</p>
+            @endif
+        @else
+            <div class="alert alert-info mb-0">
+                Salve o imóvel para habilitar o cadastro da galeria de imagens.
+            </div>
+        @endif
     </div>
 </div>
 

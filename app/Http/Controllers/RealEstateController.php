@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
 use App\Models\RealEstateSection;
+use App\Models\ProductGallery;
 use App\Models\Tag;
 use App\Repositories\SettingThemeRepository;
 use App\Services\ThemeManager;
@@ -12,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -26,7 +28,7 @@ class RealEstateController extends Controller
             return $check;
         }
 
-        $realEstates = RealEstate::with(['tag', 'construction.steps'])
+        $realEstates = RealEstate::with(['tag', 'construction.steps', 'galleries'])
             ->latest()
             ->get();
         $tags = Tag::orderBy('sorting')->orderBy('name')->get();
@@ -188,13 +190,81 @@ class RealEstateController extends Controller
         ]);
     }
 
+    public function storeGallery(Request $request, RealEstate $realEstate, ThemeManager $themeManager)
+    {
+        $this->authorizeAction('editar');
+        $validator = Validator::make($request->all(), [
+            'file' => ['required', 'array', 'min:1'],
+            'file.*' => ['required', 'image', 'max:2048'],
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->route('admin.dashboard.realEstate.index', [
+                    'tab' => 'imoveis',
+                    'modal' => 'realestate-edit-'.$realEstate->id,
+                    'property_tab' => 'gallery',
+                ])
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $files = $request->file('file', []);
+        $newImages = [];
+        $sorting = (int) $realEstate->galleries()->max('sorting');
+
+        try {
+            DB::transaction(function () use ($files, $realEstate, $themeManager, &$newImages, &$sorting) {
+                foreach ($files as $file) {
+                    $path = $this->storeGalleryImage($file, $themeManager);
+                    $newImages[] = $path;
+
+                    $realEstate->galleries()->create([
+                        'file' => $path,
+                        'sorting' => ++$sorting,
+                        'active' => true,
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages($newImages);
+            throw $exception;
+        }
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index', [
+                'tab' => 'imoveis',
+                'modal' => 'realestate-edit-'.$realEstate->id,
+                'property_tab' => 'gallery',
+            ])
+            ->with('success', 'Imagens adicionadas à galeria do imóvel.');
+    }
+
+    public function destroyGallery(RealEstate $realEstate, ProductGallery $productGallery)
+    {
+        $this->authorizeAction('editar');
+        abort_unless((int) $productGallery->real_estate_id === (int) $realEstate->id, 404);
+
+        $image = $productGallery->file;
+        DB::transaction(fn () => $productGallery->delete());
+        $this->deleteStoredImages([$image]);
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index', [
+                'tab' => 'imoveis',
+                'modal' => 'realestate-edit-'.$realEstate->id,
+                'property_tab' => 'gallery',
+            ])
+            ->with('success', 'Imagem removida da galeria do imóvel.');
+    }
+
     public function destroy(RealEstate $realEstate)
     {
         $this->authorizeAction('remover');
-        $images = array_filter([
+        $images = array_merge(array_filter([
             $realEstate->about_path_image,
             $realEstate->reason_path_image,
-        ]);
+        ]), $realEstate->galleries()->pluck('file')->all());
 
         DB::transaction(fn () => $realEstate->delete());
         $this->deleteStoredImages($images);
@@ -305,6 +375,23 @@ class RealEstateController extends Controller
 
         if ($storedPath === false) {
             throw new \RuntimeException('Não foi possível salvar a imagem do imóvel.');
+        }
+
+        return $storedPath;
+    }
+
+    private function storeGalleryImage(UploadedFile $file, ThemeManager $themeManager): string
+    {
+        $path = sprintf(
+            'admin/uploads/images/templates/%s/%s/real-estate-gallery',
+            $themeManager->current() ?? 'default',
+            $themeManager->variation() ?? 'default'
+        );
+        $filename = Str::uuid().'.'.$file->extension();
+        $storedPath = Storage::disk('public')->putFileAs($path, $file, $filename);
+
+        if ($storedPath === false) {
+            throw new \RuntimeException('Não foi possível salvar a imagem da galeria do imóvel.');
         }
 
         return $storedPath;

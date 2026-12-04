@@ -192,6 +192,10 @@ Route::prefix('painel/')->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->names('admin.dashboard.realEstate')
         ->parameters(['imoveis' => 'realEstate']);
+        Route::post('imoveis/{realEstate}/galeria', [RealEstateController::class, 'storeGallery'])
+        ->name('admin.dashboard.realEstate.gallery.store');
+        Route::delete('imoveis/{realEstate}/galeria/{productGallery}', [RealEstateController::class, 'destroyGallery'])
+        ->name('admin.dashboard.realEstate.gallery.destroy');
         Route::post('imoveis/informacao-sessao', [RealEstateController::class, 'saveSection'])
         ->name('admin.dashboard.realEstate.section');
         Route::patch('imoveis/{realEstate}/toggle-field', [RealEstateController::class, 'toggleField'])

@@ -2,10 +2,16 @@
 
 @section('content') 
     @php
-        $propertyImages = collect([
+        $propertyImages = $realEstate->galleries
+            ->where('active', true)
+            ->pluck('file')
+            ->merge([
             $realEstate->about_path_image,
             $realEstate->reason_path_image,
-        ])->filter()->unique()->values();
+            ])
+            ->filter()
+            ->unique()
+            ->values();
         $features = $realEstate->features ?? [];
 
         if (is_string($features)) {

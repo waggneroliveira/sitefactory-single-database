@@ -6,14 +6,17 @@ use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
 use App\Models\RealEstateSection;
+use App\Models\ProductGallery;
 use App\Models\Tag;
 use App\Modules\Client\Business\RealEstatePageService;
 use App\Services\ModulePermissionService;
 use App\Services\ThemeManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RealEstateControllerTest extends TestCase
@@ -60,6 +63,17 @@ class RealEstateControllerTest extends TestCase
             $table->string('reason_subtitle')->nullable();
             $table->text('reason_text')->nullable();
             $table->text('reason_path_image')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('product_galleries', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('real_estate_id')->nullable();
+            $table->text('file')->nullable();
+            $table->boolean('active')->default(true);
+            $table->integer('sorting')->default(0);
             $table->timestamps();
         });
 
@@ -330,6 +344,81 @@ class RealEstateControllerTest extends TestCase
 
         $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
         $service->getDetailData('residencial-inativo', $themeManager);
+    }
+
+    public function test_the_public_property_detail_loads_its_active_gallery_images(): void
+    {
+        $realEstate = RealEstate::create([
+            'title' => 'Residencial Horizonte',
+            'active' => true,
+        ]);
+        $activeImage = ProductGallery::create([
+            'real_estate_id' => $realEstate->id,
+            'file' => 'real-estate-gallery/horizonte-1.jpg',
+            'active' => true,
+            'sorting' => 1,
+        ]);
+        ProductGallery::create([
+            'real_estate_id' => $realEstate->id,
+            'file' => 'real-estate-gallery/horizonte-inactive.jpg',
+            'active' => false,
+            'sorting' => 2,
+        ]);
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('theme')->once()->andReturn(null);
+
+        $data = (new RealEstatePageService())->getDetailData($realEstate->slug, $themeManager);
+
+        $this->assertSame([$activeImage->file], $data['realEstate']->galleries->pluck('file')->all());
+    }
+
+    public function test_it_uploads_multiple_gallery_images_and_removes_them_from_the_property(): void
+    {
+        Storage::fake('public');
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('current')->andReturn('corretora');
+        $themeManager->shouldReceive('variation')->andReturn('tp-01');
+        $controller = new RealEstateController();
+
+        $controller->storeGallery(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/galeria', 'POST', [], [], [
+                'file' => [
+                    UploadedFile::fake()->image('fachada.jpg'),
+                    UploadedFile::fake()->image('area-lazer.jpg'),
+                ],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+
+        $galleryImages = $realEstate->galleries()->get();
+        $this->assertCount(2, $galleryImages);
+        $this->assertSame([1, 2], $galleryImages->pluck('sorting')->all());
+        Storage::disk('public')->assertExists($galleryImages[0]->file);
+        Storage::disk('public')->assertExists($galleryImages[1]->file);
+
+        $controller->destroyGallery($realEstate, $galleryImages[0]);
+
+        $this->assertDatabaseMissing('product_galleries', ['id' => $galleryImages[0]->id]);
+        Storage::disk('public')->assertMissing($galleryImages[0]->file);
+    }
+
+    public function test_it_rejects_gallery_images_over_two_megabytes_and_returns_to_the_gallery_tab(): void
+    {
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $controller = new RealEstateController();
+
+        $response = $controller->storeGallery(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/galeria', 'POST', [], [], [
+                'file' => [UploadedFile::fake()->image('imagem-grande.jpg')->size(2049)],
+            ]),
+            $realEstate,
+            \Mockery::mock(ThemeManager::class)
+        );
+
+        $this->assertStringContainsString('property_tab=gallery', $response->getTargetUrl());
+        $this->assertDatabaseCount('product_galleries', 0);
     }
 
     public function test_the_property_card_renders_legacy_nested_feature_json(): void
