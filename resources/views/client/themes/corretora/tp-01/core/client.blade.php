@@ -338,7 +338,7 @@
 <body>
     <div id="organization" hidden></div>
 
-    <header class="bg-transparent fixed-top">
+    <header class="{{ request()->routeIs('index') ? 'bg-transparent' : 'bg-header' }} position-relative" style="z-index: 10;">
         <nav class="navbar navbar-expand-lg navbar-light py-4">
             <div class="container">
 

@@ -89,7 +89,11 @@
             </div>
         </section>
     @endif
-    
+    <style>
+        .hero{
+            margin-top: -128px;
+        }
+    </style>
     <section id="search" class="col-8 position-relative bg-white shadow-lg mt-negative rounded-3">
         <div class="property-search p-3">
             <div class="row align-items-center g-0">

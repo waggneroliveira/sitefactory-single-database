@@ -3,7 +3,9 @@
 @section('content')
     @includeIf('client.components.banner-inner.tp-01') 
 
-    @includeIf('client.components.about.tp-01') 
+    <div class="mt-5">
+        @includeIf('client.components.about.tp-01') 
+    </div>
 
     @includeIf('client.components.parameter.tp-01') 
 
