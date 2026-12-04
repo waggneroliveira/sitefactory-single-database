@@ -5,10 +5,6 @@
         $propertyImages = $realEstate->galleries
             ->where('active', true)
             ->pluck('file')
-            ->merge([
-            $realEstate->about_path_image,
-            $realEstate->reason_path_image,
-            ])
             ->filter()
             ->unique()
             ->values();
@@ -48,31 +44,21 @@
                 ? $mapUrl
                 : null;
     @endphp
-    <div class="container-fluid mt-130 p-0">
+    <div class="container-fluid mt-0 p-0">
         <div class="col-12">
             <!-- GALERIA -->
+            @if ($propertyImages->isNotEmpty())
             <section id="gallery" class="container-fluid p-0 col-12">
                <div class="product-gallery p-0">
                   
                      <div class="custom-gallery-carousel position-relative">
                         <div class="swiper gallery-top border rounded-2">
                            <div class="swiper-wrapper">
-                             @if ($propertyImages->isNotEmpty())
-                                 @foreach ($propertyImages as $image)
-                                     <div class="swiper-slide d-flex justify-content-center align-items-center">
-                                         <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" />
-                                     </div>
-                                 @endforeach
-                             @else
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv.jpg')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv.jpg')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Imagem 1" /></div>
-                                 <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Imagem 1" /></div>
-                                @endif
+                                @foreach ($propertyImages as $image)
+                                    <div class="swiper-slide d-flex justify-content-center align-items-center">
+                                        <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" />
+                                    </div>
+                                @endforeach
                            </div>
                         </div>
 
@@ -80,22 +66,11 @@
                         <div class="gap-1 container">
                            <div class="swiper gallery-thumbs col-12 mt-4">
                                  <div class="swiper-wrapper d-flex justify-content-center align-items-center">
-                                    @if ($propertyImages->isNotEmpty())
-                                        @foreach ($propertyImages as $image)
-                                            <div class="swiper-slide thumbs-width">
-                                                <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" class="w-100 h-100 cover" />
-                                            </div>
-                                        @endforeach
-                                    @else
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv.jpg')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv.jpg')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    <div class="swiper-slide thumbs-width"><img src="{{asset('build/client/themes/corretora/tp-01/images/imv-2.avif')}}" loading="lazy" alt="Thumb 1" class="w-100 h-100 cover" /></div>
-                                    @endif
+                                    @foreach ($propertyImages as $image)
+                                        <div class="swiper-slide thumbs-width">
+                                            <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" class="w-100 h-100 cover" />
+                                        </div>
+                                    @endforeach
                                  </div>
                            </div>
                         </div>
@@ -107,6 +82,7 @@
                      </div>
                </div>
             </section>
+            @endif
             <!-- INFO PRODUTO -->            
             <div id="info-imovel" class="container col-lg-12"> {{-- {{ !$product->galleries->count() ? 'w-100' : '' }} --}}
 
