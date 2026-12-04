@@ -340,10 +340,35 @@
                         class="d-none">
                         @csrf
                     </form>
+                    <form
+                        id="property-construction-images-upload-{{ $realEstate->id }}"
+                        action="{{ route('admin.dashboard.realEstate.construction.images.store', ['realEstate' => $realEstate->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'construction']) }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="d-none">
+                        @csrf
+                    </form>
+                    <form
+                        id="property-construction-video-upload-{{ $realEstate->id }}"
+                        action="{{ route('admin.dashboard.realEstate.construction.videos.store', ['realEstate' => $realEstate->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'construction']) }}"
+                        method="POST"
+                        class="d-none">
+                        @csrf
+                    </form>
                     @foreach ($realEstate->galleries as $gallery)
                         <form
                             id="property-gallery-delete-{{ $gallery->id }}"
                             action="{{ route('admin.dashboard.realEstate.gallery.destroy', ['realEstate' => $realEstate->id, 'productGallery' => $gallery->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'gallery']) }}"
+                            method="POST"
+                            class="d-none">
+                            @csrf
+                            @method('DELETE')
+                        </form>
+                    @endforeach
+                    @foreach ($realEstate->constructionMedia as $media)
+                        <form
+                            id="property-construction-media-delete-{{ $media->id }}"
+                            action="{{ route('admin.dashboard.realEstate.construction.media.destroy', ['realEstate' => $realEstate->id, 'constructionMedia' => $media->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'construction']) }}"
                             method="POST"
                             class="d-none">
                             @csrf
@@ -544,7 +569,13 @@
 
             if (@json(request('property_tab') === 'gallery') || firstError.startsWith('file')) {
                 tabSelector = '[data-bs-target^="#property-gallery-"]';
-            } else if (firstError.startsWith('construction') || firstError.startsWith('steps')) {
+            } else if (
+                @json(request('property_tab') === 'construction')
+                || firstError.startsWith('construction')
+                || firstError.startsWith('steps')
+                || firstError.startsWith('images')
+                || firstError.startsWith('youtube_url')
+            ) {
                 tabSelector = '[data-bs-target^="#property-construction-"]';
             } else if (firstError.startsWith('about_') || firstError.startsWith('reason_')) {
                 tabSelector = '[data-bs-target^="#property-content-"]';

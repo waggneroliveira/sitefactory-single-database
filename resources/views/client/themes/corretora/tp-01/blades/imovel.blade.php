@@ -30,6 +30,9 @@
             : [];
         $construction = $realEstate->construction;
         $constructionSteps = $construction?->steps ?? collect();
+        $constructionMedia = $realEstate->constructionMedia;
+        $hasConstructionMedia = $constructionMedia->isNotEmpty();
+        $hasMultipleConstructionMedia = $constructionMedia->count() > 1;
         $hasConstructionProgress = $construction && $constructionSteps->isNotEmpty();
         $mapUrl = $realEstate->maps;
 
@@ -225,41 +228,40 @@
             <section class="construction-progress py-0 mt-5">
                 <div class="container-fluid px-0">
                     <div class="row g-0">
-                        <!-- GALERIA -->
-                        <div class="col-lg-6">
-                            <div class="swiper obraSwiper h-100">
-                                <div class="swiper-wrapper">
-                                    <!-- IMAGEM -->
-                                    <div class="swiper-slide">
-                                        <img
-                                            src="{{asset('build/client/themes/corretora/tp-01/images/imv-1.jpg')}}"
-                                            class="w-100 h-100 object-fit-cover"
-                                            alt="">
+                        @if ($hasConstructionMedia)
+                            <div class="col-lg-6">
+                                <div class="swiper obraSwiper h-100">
+                                    <div class="swiper-wrapper">
+                                        @foreach ($constructionMedia as $media)
+                                            @if ($media->type === 'image' && $media->file)
+                                                <div class="swiper-slide">
+                                                    <img
+                                                        src="{{ asset('storage/'.$media->file) }}"
+                                                        class="w-100 h-100 object-fit-cover"
+                                                        alt="Imagem do andamento da obra de {{ $realEstate->title }}">
+                                                </div>
+                                            @elseif ($media->type === 'video' && $media->youtube_embed_url)
+                                                <div class="swiper-slide">
+                                                    <div class="ratio ratio-16x9 h-100">
+                                                        <iframe
+                                                            src="{{ $media->youtube_embed_url }}"
+                                                            title="Vídeo do andamento da obra de {{ $realEstate->title }}"
+                                                            loading="lazy"
+                                                            allowfullscreen>
+                                                        </iframe>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        @endforeach
                                     </div>
-                                    <!-- IMAGEM -->
-                                    <div class="swiper-slide">
-                                        <img
-                                            src="{{asset('build/client/themes/corretora/tp-01/images/imv.jpg')}}"
-                                            class="w-100 h-100 object-fit-cover"
-                                            alt="">
-                                    </div>
-                                    <!-- VÍDEO -->
-                                    <div class="swiper-slide">
-                                        <div class="ratio ratio-16x9 h-100">
-                                            <iframe
-                                                src="https://www.youtube.com/embed/Q2jwQPfOLoE?si=_B8gqn0Fo96fmOdx"
-                                                allowfullscreen>
-                                            </iframe>
-                                        </div>
-                                    </div>
+                                    <div class="swiper-button-prev {{ $hasMultipleConstructionMedia ? '' : 'd-none' }}"></div>
+                                    <div class="swiper-button-next {{ $hasMultipleConstructionMedia ? '' : 'd-none' }}"></div>
+                                    <div class="swiper-pagination {{ $hasMultipleConstructionMedia ? '' : 'd-none' }}"></div>
                                 </div>
-                                <div class="swiper-button-prev"></div>
-                                <div class="swiper-button-next"></div>
-                                <div class="swiper-pagination"></div>
                             </div>
-                        </div>
+                        @endif
                         <!-- PROGRESSO -->
-                        <div class="col-lg-6 bg-yellow">
+                        <div class="{{ $hasConstructionMedia ? 'col-lg-6' : 'col-12' }} bg-yellow">
                             <div class="p-4 h-100 d-flex flex-column justify-content-center">
                                 <h2 class="font-changa font-28 font-bold text-center mb-2 text-white">
                                     {{ $construction?->title ?: 'Avanço da Obra' }}
@@ -297,137 +299,7 @@
                                             {{ $construction->overall_progress }}%
                                         </div>
                                     </div>
-                                @else
-                                <!-- Item -->
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white">
-                                        Serviços Preliminares
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:100%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        100%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Terraplanagem
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:100%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        100%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Fundação
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:90%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        90%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Estrutura
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:78%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        78%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Instalações
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:60%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        60%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Acabamento
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:42%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        42%
-                                    </div>
-                                </div>
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-4 font-changa font-16 font-bold text-white ">
-                                        Infraestrutura
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-dark"
-                                                style="width:35%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white">
-                                        35%
-                                    </div>
-                                </div>
-                                <hr class="my-3">
-                                <div class="row align-items-center">
-                                    <div class="col-4 font-changa font-18 font-bold text-white">
-                                        Entrega do Empreendimento
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="progress rounded-pill">
-                                            <div
-                                                class="progress-bar bg-danger"
-                                                style="width:68%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto font-changa font-16 font-bold text-white fs-5">
-                                        68%
-                                    </div>
-                                </div>
+
                                 @endif
                             </div>
                         </div>
@@ -460,8 +332,6 @@
             <div class="content-maps col-12">
                 @if ($mapUrl)
                     <iframe src="{{ $mapUrl }}" width="100%" height="450" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                @else
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7777.318333117682!2d-38.32499230933179!3d-12.929614099527441!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x71617d70acdd313%3A0x92a7d60129a42c89!2sPraia%20do%20Flamengo!5e0!3m2!1spt-BR!2sbr!4v1784552355631!5m2!1spt-BR!2sbr" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 @endif
             </div>
         </section>

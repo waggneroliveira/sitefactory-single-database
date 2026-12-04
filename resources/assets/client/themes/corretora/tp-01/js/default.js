@@ -172,6 +172,31 @@
   }
 
   /* ==========================
+     SWIPER – ANDAMENTO DA OBRA
+  ========================== */
+  window.addEventListener("load", function () {
+    const constructionSwiperEl = document.querySelector(".obraSwiper");
+
+    if (!constructionSwiperEl || typeof Swiper === "undefined") return;
+
+    const slides = constructionSwiperEl.querySelectorAll(".swiper-slide");
+
+    new Swiper(constructionSwiperEl, {
+      slidesPerView: 1,
+      loop: slides.length > 1,
+      watchOverflow: true,
+      navigation: {
+        nextEl: constructionSwiperEl.querySelector(".swiper-button-next"),
+        prevEl: constructionSwiperEl.querySelector(".swiper-button-prev"),
+      },
+      pagination: {
+        el: constructionSwiperEl.querySelector(".swiper-pagination"),
+        clickable: true,
+      },
+    });
+  });
+
+  /* ==========================
      SWIPER – GALERIA COM THUMBS
   ========================== */
   window.addEventListener("load", function () {

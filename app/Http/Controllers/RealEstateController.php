@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
+use App\Models\RealEstateConstructionMedia;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\Tag;
@@ -28,7 +29,7 @@ class RealEstateController extends Controller
             return $check;
         }
 
-        $realEstates = RealEstate::with(['tag', 'construction.steps', 'galleries'])
+        $realEstates = RealEstate::with(['tag', 'construction.steps', 'galleries', 'constructionMedia'])
             ->latest()
             ->get();
         $tags = Tag::orderBy('sorting')->orderBy('name')->get();
@@ -258,13 +259,104 @@ class RealEstateController extends Controller
             ->with('success', 'Imagem removida da galeria do imóvel.');
     }
 
+    public function storeConstructionImages(Request $request, RealEstate $realEstate, ThemeManager $themeManager)
+    {
+        $this->authorizeAction('editar');
+        $validator = Validator::make($request->all(), [
+            'images' => ['required', 'array', 'min:1'],
+            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->constructionMediaRedirect($realEstate)
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $newImages = [];
+
+        try {
+            DB::transaction(function () use ($request, $realEstate, $themeManager, &$newImages) {
+                foreach ($request->file('images', []) as $file) {
+                    $path = $this->storeConstructionImage($file, $realEstate, $themeManager);
+                    $newImages[] = $path;
+
+                    $media = $realEstate->constructionMedia()->make([
+                        'type' => 'image',
+                        'file' => $path,
+                    ]);
+                    $media->tenant_id = $realEstate->tenant_id;
+                    $media->save();
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages($newImages);
+            throw $exception;
+        }
+
+        return $this->constructionMediaRedirect($realEstate)
+            ->with('success', 'Imagens adicionadas ao andamento da obra.');
+    }
+
+    public function storeConstructionVideo(Request $request, RealEstate $realEstate)
+    {
+        $this->authorizeAction('editar');
+        $validator = Validator::make($request->all(), [
+            'youtube_url' => [
+                'required',
+                'url',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! RealEstateConstructionMedia::youtubeEmbedUrlFrom($value)) {
+                        $fail('Informe um link válido de vídeo do YouTube.');
+                    }
+                },
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->constructionMediaRedirect($realEstate)
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $media = $realEstate->constructionMedia()->make([
+            'type' => 'video',
+            'youtube_url' => $request->input('youtube_url'),
+        ]);
+        $media->tenant_id = $realEstate->tenant_id;
+        $media->save();
+
+        return $this->constructionMediaRedirect($realEstate)
+            ->with('success', 'Vídeo adicionado ao andamento da obra.');
+    }
+
+    public function destroyConstructionMedia(
+        RealEstate $realEstate,
+        RealEstateConstructionMedia $constructionMedia
+    ) {
+        $this->authorizeAction('editar');
+        abort_unless(
+            (int) $constructionMedia->real_estate_id === (int) $realEstate->id
+                && (int) $constructionMedia->tenant_id === (int) $realEstate->tenant_id,
+            404
+        );
+
+        $file = $constructionMedia->file;
+        DB::transaction(fn () => $constructionMedia->delete());
+        $this->deleteStoredImages([$file]);
+
+        return $this->constructionMediaRedirect($realEstate)
+            ->with('success', 'Arquivo removido do andamento da obra.');
+    }
+
     public function destroy(RealEstate $realEstate)
     {
         $this->authorizeAction('remover');
         $images = array_merge(array_filter([
             $realEstate->about_path_image,
             $realEstate->reason_path_image,
-        ]), $realEstate->galleries()->pluck('file')->all());
+        ]), $realEstate->galleries()->pluck('file')->all(), $realEstate->constructionMedia()->pluck('file')->all());
 
         DB::transaction(fn () => $realEstate->delete());
         $this->deleteStoredImages($images);
@@ -395,6 +487,36 @@ class RealEstateController extends Controller
         }
 
         return $storedPath;
+    }
+
+    private function storeConstructionImage(
+        UploadedFile $file,
+        RealEstate $realEstate,
+        ThemeManager $themeManager
+    ): string {
+        $path = sprintf(
+            'admin/uploads/images/tenants/%s/templates/%s/%s/real-estate-construction',
+            $realEstate->tenant_id,
+            $themeManager->current() ?? 'default',
+            $themeManager->variation() ?? 'default'
+        );
+        $filename = Str::uuid().'.'.$file->extension();
+        $storedPath = Storage::disk('public')->putFileAs($path, $file, $filename);
+
+        if ($storedPath === false) {
+            throw new \RuntimeException('Não foi possível salvar a imagem do andamento da obra.');
+        }
+
+        return $storedPath;
+    }
+
+    private function constructionMediaRedirect(RealEstate $realEstate)
+    {
+        return redirect()->route('admin.dashboard.realEstate.index', [
+            'tab' => 'imoveis',
+            'modal' => 'realestate-edit-'.$realEstate->id,
+            'property_tab' => 'construction',
+        ]);
     }
 
     private function deleteStoredImages(array $paths): void

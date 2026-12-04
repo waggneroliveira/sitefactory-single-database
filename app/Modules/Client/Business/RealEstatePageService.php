@@ -89,6 +89,7 @@ class RealEstatePageService
             'realEstate' => RealEstate::with([
                 'tag',
                 'construction.steps',
+                'constructionMedia',
                 'galleries' => fn ($query) => $query->active()->sorting(),
             ])
                 ->active()

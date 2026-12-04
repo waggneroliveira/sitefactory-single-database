@@ -33,6 +33,8 @@
     $aboutTextareaId = 'property-about-text-' . $formId;
     $reasonTextareaId = 'property-reason-text-' . $formId;
     $galleryUploadFormId = 'property-gallery-upload-' . ($realEstate?->id ?? $formId);
+    $constructionImagesFormId = 'property-construction-images-upload-' . ($realEstate?->id ?? $formId);
+    $constructionVideoFormId = 'property-construction-video-upload-' . ($realEstate?->id ?? $formId);
 
     if (empty($steps)) {
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
@@ -265,6 +267,83 @@
                 </div>
             @endforeach
         </div>
+
+        @if ($realEstate?->exists)
+            <hr>
+            <h5 class="mb-3">Fotos e vídeos do andamento</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-lg-7">
+                    <label class="form-label fw-semibold" for="property-construction-images-{{ $formId }}">Adicionar imagens</label>
+                    <input
+                        class="form-control"
+                        id="property-construction-images-{{ $formId }}"
+                        type="file"
+                        name="images[]"
+                        form="{{ $constructionImagesFormId }}"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        multiple
+                        required>
+                    <small class="form-text text-muted d-block mt-2">Selecione uma ou mais imagens. O limite é de 2 MB por imagem.</small>
+                    <button class="btn btn-primary mt-3" type="submit" form="{{ $constructionImagesFormId }}">
+                        <i class="mdi mdi-upload me-1"></i> Enviar imagens
+                    </button>
+                </div>
+                <div class="col-lg-5">
+                    <label class="form-label fw-semibold" for="property-construction-video-{{ $formId }}">Adicionar vídeo do YouTube</label>
+                    <input
+                        class="form-control"
+                        id="property-construction-video-{{ $formId }}"
+                        type="url"
+                        name="youtube_url"
+                        form="{{ $constructionVideoFormId }}"
+                        value="{{ old('youtube_url') }}"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        required>
+                    <small class="form-text text-muted d-block mt-2">Informe o link de um vídeo do YouTube. Não é permitido enviar arquivos de vídeo.</small>
+                    <button class="btn btn-primary mt-3" type="submit" form="{{ $constructionVideoFormId }}">
+                        <i class="mdi mdi-youtube me-1"></i> Adicionar vídeo
+                    </button>
+                </div>
+            </div>
+
+            <h6 class="mb-3">Arquivos cadastrados</h6>
+            @if ($realEstate->constructionMedia->isNotEmpty())
+                <div class="row g-3">
+                    @foreach ($realEstate->constructionMedia as $media)
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="border rounded-3 p-2 h-100">
+                                @if ($media->type === 'image' && $media->file)
+                                    <img
+                                        src="{{ asset('storage/'.$media->file) }}"
+                                        class="img-fluid rounded-2 w-100"
+                                        style="height: 150px; object-fit: cover;"
+                                        alt="Imagem do andamento da obra de {{ $realEstate->title }}"
+                                        loading="lazy">
+                                @else
+                                    <div class="d-flex flex-column align-items-center justify-content-center bg-light rounded-2" style="height: 150px;">
+                                        <i class="mdi mdi-youtube text-danger" style="font-size: 3rem;"></i>
+                                        <a href="{{ $media->youtube_url }}" target="_blank" rel="noopener noreferrer">Abrir vídeo</a>
+                                    </div>
+                                @endif
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger w-100 mt-2 btSubmitDeleteItem"
+                                    form="property-construction-media-delete-{{ $media->id }}"
+                                    aria-label="Remover arquivo do andamento da obra">
+                                    <i class="mdi mdi-delete-outline me-1"></i> Remover
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted mb-0">Ainda não há imagens ou vídeos cadastrados para o andamento da obra.</p>
+            @endif
+        @else
+            <div class="alert alert-info mb-0">
+                Salve o imóvel para habilitar o cadastro de imagens e vídeos do andamento da obra.
+            </div>
+        @endif
     </div>
 
     <div class="tab-pane fade" id="property-gallery-{{ $formId }}" role="tabpanel" aria-labelledby="property-gallery-tab-{{ $formId }}">

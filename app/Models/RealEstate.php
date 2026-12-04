@@ -93,6 +93,12 @@ class RealEstate extends Model
             ->sorting();
     }
 
+    public function constructionMedia()
+    {
+        return $this->hasMany(RealEstateConstructionMedia::class)
+            ->orderBy('id');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         $activityLogService = new ActivityLogService($this);

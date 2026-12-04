@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
+use App\Models\RealEstateConstructionMedia;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\Tag;
@@ -95,6 +96,16 @@ class RealEstateControllerTest extends TestCase
             $table->string('title')->default('Andamento da Obra');
             $table->string('reference_month')->nullable();
             $table->unsignedTinyInteger('overall_progress')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('real_estate_construction_media', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->foreignId('real_estate_id')->constrained()->cascadeOnDelete();
+            $table->string('type', 20);
+            $table->string('file')->nullable();
+            $table->text('youtube_url')->nullable();
             $table->timestamps();
         });
 
@@ -364,12 +375,22 @@ class RealEstateControllerTest extends TestCase
             'active' => false,
             'sorting' => 2,
         ]);
+        $constructionImage = RealEstateConstructionMedia::create([
+            'real_estate_id' => $realEstate->id,
+            'type' => 'image',
+            'file' => 'real-estate-construction/horizonte-obra.jpg',
+        ]);
         $themeManager = \Mockery::mock(ThemeManager::class);
         $themeManager->shouldReceive('theme')->once()->andReturn(null);
 
         $data = (new RealEstatePageService())->getDetailData($realEstate->slug, $themeManager);
 
         $this->assertSame([$activeImage->file], $data['realEstate']->galleries->pluck('file')->all());
+        $this->assertTrue($data['realEstate']->relationLoaded('constructionMedia'));
+        $this->assertSame(
+            [$constructionImage->file],
+            $data['realEstate']->constructionMedia->pluck('file')->all()
+        );
     }
 
     public function test_it_uploads_multiple_gallery_images_and_removes_them_from_the_property(): void
@@ -419,6 +440,78 @@ class RealEstateControllerTest extends TestCase
 
         $this->assertStringContainsString('property_tab=gallery', $response->getTargetUrl());
         $this->assertDatabaseCount('product_galleries', 0);
+    }
+
+    public function test_it_uploads_construction_images_and_youtube_videos_for_the_property_tenant(): void
+    {
+        Storage::fake('public');
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $realEstate->tenant_id = 42;
+        $realEstate->save();
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('current')->andReturn('corretora');
+        $themeManager->shouldReceive('variation')->andReturn('tp-01');
+        $controller = new RealEstateController();
+
+        $controller->storeConstructionImages(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/andamento/imagens', 'POST', [], [], [
+                'images' => [
+                    UploadedFile::fake()->image('fundacao.jpg'),
+                    UploadedFile::fake()->image('estrutura.jpg'),
+                ],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+        $controller->storeConstructionVideo(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/andamento/videos', 'POST', [
+                'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            ]),
+            $realEstate
+        );
+
+        $media = $realEstate->constructionMedia()->get();
+        $this->assertCount(3, $media);
+        $this->assertSame([42, 42, 42], $media->pluck('tenant_id')->all());
+        $this->assertSame(['image', 'image', 'video'], $media->pluck('type')->all());
+        $this->assertStringContainsString('/tenants/42/', $media[0]->file);
+        $this->assertSame(
+            'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+            $media[2]->youtube_embed_url
+        );
+        Storage::disk('public')->assertExists($media[0]->file);
+        Storage::disk('public')->assertExists($media[1]->file);
+
+        $controller->destroyConstructionMedia($realEstate, $media[0]);
+
+        $this->assertDatabaseMissing('real_estate_construction_media', ['id' => $media[0]->id]);
+        Storage::disk('public')->assertMissing($media[0]->file);
+    }
+
+    public function test_it_rejects_construction_images_over_two_megabytes_and_non_youtube_video_links(): void
+    {
+        Storage::fake('public');
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $controller = new RealEstateController();
+        $themeManager = \Mockery::mock(ThemeManager::class);
+
+        $imageResponse = $controller->storeConstructionImages(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/andamento/imagens', 'POST', [], [], [
+                'images' => [UploadedFile::fake()->image('grande.jpg')->size(2049)],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+        $videoResponse = $controller->storeConstructionVideo(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/andamento/videos', 'POST', [
+                'youtube_url' => 'https://example.com/watch?v=dQw4w9WgXcQ',
+            ]),
+            $realEstate
+        );
+
+        $this->assertStringContainsString('property_tab=construction', $imageResponse->getTargetUrl());
+        $this->assertStringContainsString('property_tab=construction', $videoResponse->getTargetUrl());
+        $this->assertDatabaseCount('real_estate_construction_media', 0);
     }
 
     public function test_the_property_card_renders_legacy_nested_feature_json(): void
