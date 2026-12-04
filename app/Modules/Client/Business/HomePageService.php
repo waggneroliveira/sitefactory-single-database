@@ -49,6 +49,10 @@ use Illuminate\Support\Facades\Request;
 
 class HomePageService
 {
+    public function __construct(protected RealEstatePageService $realEstatePageService)
+    {
+    }
+
     public function getIndexData(ThemeManager $themeManager, WeatherService $weather, FootballDataService $footballDataService): array
     {
         $templateThemes = TemplateTheme::active()->get();
@@ -141,6 +145,9 @@ class HomePageService
         $impactSections = ImpactSection::with('metrics')->active()->get();
         $realEstateSection = RealEstateSection::active()->first();
         $realEstates = RealEstate::with(['tag', 'construction'])->where('highlights', 1)->active()->get();
+        $realEstateTags = $themeManager->current() === 'corretora'
+            ? $this->realEstatePageService->getSearchTags()
+            : collect();
 
         $blogSuperHighlights = Blog::whereHas('category', function($active){
             $active->where('active', 1);
@@ -285,6 +292,7 @@ class HomePageService
             'plans',
             'realEstateSection',
             'realEstates',
+            'realEstateTags',
         );
     }
 

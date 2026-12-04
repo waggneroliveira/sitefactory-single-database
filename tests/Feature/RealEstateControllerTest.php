@@ -7,6 +7,7 @@ use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
 use App\Models\RealEstateSection;
 use App\Models\Tag;
+use App\Modules\Client\Business\RealEstatePageService;
 use App\Services\ModulePermissionService;
 use App\Services\ThemeManager;
 use Illuminate\Database\Schema\Blueprint;
@@ -96,6 +97,19 @@ class RealEstateControllerTest extends TestCase
             $table->string('tag')->nullable();
             $table->string('description')->nullable();
             $table->boolean('active')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('banner_inners', function (Blueprint $table) {
+            $table->id();
+            $table->string('title')->nullable();
+            $table->text('description')->nullable();
+            $table->string('path_image')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('contacts', function (Blueprint $table) {
+            $table->id();
             $table->timestamps();
         });
 
@@ -303,6 +317,74 @@ class RealEstateControllerTest extends TestCase
         $this->assertStringContainsString('2', $html);
         $this->assertStringContainsString('mdi-bed', $html);
         $this->assertStringContainsString('Garagem', $html);
+    }
+
+    public function test_public_property_search_filters_active_properties_by_keyword_tag_and_price(): void
+    {
+        $tagId = DB::table('tags')->insertGetId([
+            'name' => 'Lançamento',
+            'slug' => 'lancamento',
+            'active' => true,
+            'sorting' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $otherTagId = DB::table('tags')->insertGetId([
+            'name' => 'Casa',
+            'slug' => 'casa',
+            'active' => true,
+            'sorting' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $insertProperty = static function (string $title, int $propertyTagId, float $price, bool $active = true): void {
+            DB::table('real_estates')->insert([
+                'tag_id' => $propertyTagId,
+                'title' => $title,
+                'description' => 'Imóvel disponível',
+                'feature_price' => $price,
+                'active' => $active,
+                'highlights' => false,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        };
+
+        $insertProperty('Residencial Horizonte', $tagId, 450000);
+        $insertProperty('Residencial Alto', $tagId, 600000);
+        $insertProperty('Residencial Jardim', $otherTagId, 450000);
+        $insertProperty('Residencial Inativo', $tagId, 400000, false);
+        $insertProperty('Residencial Gratuito', $tagId, 0);
+
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('theme')->times(3)->andReturn(null);
+        $service = new RealEstatePageService();
+
+        $data = $service->getPageData(
+            Request::create('http://localhost/imoveis?q=Horizonte&tag_id='.$tagId.'&min_price=300000&max_price=500000'),
+            $themeManager
+        );
+
+        $this->assertSame(1, $data['realEstates']->total());
+        $this->assertSame('Residencial Horizonte', $data['realEstates']->first()->title);
+        $this->assertSame('Lançamento', $data['realEstateTags']->first()->name);
+
+        $freeProperties = $service->getPageData(
+            Request::create('http://localhost/imoveis?max_price=0'),
+            $themeManager
+        );
+
+        $this->assertSame(1, $freeProperties['realEstates']->total());
+        $this->assertSame('Residencial Gratuito', $freeProperties['realEstates']->first()->title);
+
+        $allProperties = $service->getPageData(
+            Request::create('http://localhost/imoveis'),
+            $themeManager
+        );
+
+        $this->assertSame(4, $allProperties['realEstates']->total());
+        $this->assertNull($allProperties['filters']['tag_id']);
     }
 
     public function test_it_updates_active_and_highlights_fields_for_ajax_toggles(): void

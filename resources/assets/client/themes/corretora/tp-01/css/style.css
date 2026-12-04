@@ -397,8 +397,16 @@ a {
     background:var(--green-color) !important;
 }
 .btn-search{
-    all: unset; 
+    background: var(--yellow-color);
+    color: #10513D;
+    border: 0;
     cursor: pointer;
+    transition: filter .2s ease, box-shadow .2s ease;
+}
+.btn-search:hover,
+.btn-search:focus-visible{
+    filter: brightness(.95);
+    box-shadow: 0 0 0 .2rem rgba(253,194,12,.25);
 }
 .property-search__button button{
     background-color: var(--yellow-color);

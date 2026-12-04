@@ -5,6 +5,7 @@ namespace App\Modules\Client\Presentation\Controllers;
 use App\Models\Tenant;
 use App\Modules\Client\Business\RealEstatePageService;
 use App\Services\ThemeManager;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\View\View;
 
@@ -14,10 +15,10 @@ class RealEstateController
     {
     }
 
-    public function index(ThemeManager $theme): View
+    public function index(Request $request, ThemeManager $theme): View
     {
         $tenantTheme = Tenant::current();
-        $data = $this->service->getPageData($theme);
+        $data = $this->service->getPageData($request, $theme);
         $viewName = $theme->view('imoveis');
 
         if (ViewFacade::exists($viewName)) {

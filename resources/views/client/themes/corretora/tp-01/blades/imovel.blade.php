@@ -1,4 +1,4 @@
-@extends('client.themes.corretora.tp-01.core.client')
+@extends($theme->core('client'))
 
 @section('content') 
     <div class="container-fluid mt-130 p-0">

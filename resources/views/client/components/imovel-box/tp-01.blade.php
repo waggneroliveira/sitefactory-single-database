@@ -29,7 +29,7 @@
                 ? asset('storage/'.$realEstate->reason_path_image)
                 : asset('build/client/themes/corretora/tp-01/images/slide.jpg'));
     @endphp
-    <div class="col-md-6 col-lg-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card bg-transparent border-1 shadow-sm card-shadow h-100">
             <div class="image position-relative">
                 <div class="status d-flex justify-content-between align-items-start position-absolute">
@@ -68,7 +68,7 @@
                             <span class="font-changa font-20 font-semibold color-yellow text-accent">R$ {{ number_format($realEstate->feature_price, 2, ',', '.') }}</span>
                         </div>
                     @endif
-                    <a href="{{ route('contact') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">Fale conosco <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('contact') }}" class="btn btn-sm btn-outline-dark rounded-2 px-3">Fale conosco <i class="bi bi-arrow-right"></i></a>
                 </div>
             </div>
         </div>
