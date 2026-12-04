@@ -14,6 +14,7 @@ class RealEstateContactSection extends Model
         'eyebrow',
         'title',
         'description',
+        'image_path',
         'button_text',
         'privacy_text',
         'image_eyebrow',

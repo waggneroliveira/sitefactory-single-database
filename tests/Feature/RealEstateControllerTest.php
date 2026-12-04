@@ -139,6 +139,7 @@ class RealEstateControllerTest extends TestCase
             $table->string('eyebrow')->nullable();
             $table->string('title');
             $table->text('description');
+            $table->string('image_path')->nullable();
             $table->string('button_text')->nullable();
             $table->string('privacy_text')->nullable();
             $table->string('image_eyebrow')->nullable();
@@ -337,9 +338,44 @@ class RealEstateControllerTest extends TestCase
         $this->assertSame(0, RealEstateLead::where('is_read', false)->count());
     }
 
+    public function test_property_lead_submission_returns_json_for_ajax_requests(): void
+    {
+        $realEstate = RealEstate::create([
+            'title' => 'Residencial Horizonte',
+            'active' => true,
+        ]);
+        $request = Request::create(
+            '/imovel/'.$realEstate->slug.'/contato',
+            'POST',
+            [
+                'name' => 'Ana Silva',
+                'email' => 'ana@example.com',
+                'phone' => '(11) 99999-0000',
+                'interest' => 'Conhecer o empreendimento',
+            ],
+            [],
+            [],
+            [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ]
+        );
+
+        $response = (new RealEstateController())->storeLead($request, $realEstate->slug);
+
+        $this->assertSame(201, $response->getStatusCode());
+        $this->assertTrue($response->getData(true)['success']);
+        $this->assertDatabaseCount('real_estate_leads', 1);
+    }
+
     public function test_it_saves_contact_section_content_once_and_updates_it(): void
     {
+        Storage::fake('public');
         $controller = new RealEstateController;
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('current')->andReturn('corretora');
+        $themeManager->shouldReceive('variation')->andReturn('tp-01');
+
         $controller->saveContactSection(Request::create('/painel/imoveis/contato-sessao', 'POST', [
             'eyebrow' => 'Fale com um especialista',
             'title' => 'Vamos conversar?',
@@ -348,11 +384,15 @@ class RealEstateControllerTest extends TestCase
             'privacy_text' => 'Usaremos seus dados para contato.',
             'image_eyebrow' => 'Seu próximo endereço',
             'image_title' => 'Viva bem.',
-        ]));
+        ], [], [
+            'image' => UploadedFile::fake()->image('contato.jpg'),
+        ]), $themeManager);
 
         $contactSection = RealEstateContactSection::firstOrFail();
+        $oldImagePath = $contactSection->image_path;
         $this->assertSame('Vamos conversar?', $contactSection->title);
         $this->assertSame('Quero saber mais', $contactSection->button_text);
+        Storage::disk('public')->assertExists($oldImagePath);
 
         $controller->saveContactSection(Request::create('/painel/imoveis/contato-sessao', 'POST', [
             'eyebrow' => 'Atendimento',
@@ -362,10 +402,15 @@ class RealEstateControllerTest extends TestCase
             'privacy_text' => 'Dados protegidos.',
             'image_eyebrow' => 'Seu futuro',
             'image_title' => 'Um novo começo.',
-        ]));
+        ], [], [
+            'image' => UploadedFile::fake()->image('contato-atualizado.jpg'),
+        ]), $themeManager);
 
         $this->assertDatabaseCount('real_estate_contact_sections', 1);
         $this->assertSame('Fale conosco', $contactSection->fresh()->title);
+        $this->assertNotSame($oldImagePath, $contactSection->fresh()->image_path);
+        Storage::disk('public')->assertMissing($oldImagePath);
+        Storage::disk('public')->assertExists($contactSection->fresh()->image_path);
     }
 
     public function test_it_creates_the_session_information_once_and_updates_it_on_later_saves(): void

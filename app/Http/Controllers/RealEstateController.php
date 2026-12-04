@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Spatie\Multitenancy\Models\Tenant;
 use Throwable;
 
 class RealEstateController extends Controller
@@ -88,7 +89,7 @@ class RealEstateController extends Controller
             ->with('success', $message);
     }
 
-    public function saveContactSection(Request $request)
+    public function saveContactSection(Request $request, ThemeManager $themeManager)
     {
         $contactSection = RealEstateContactSection::first();
         $this->authorizeAction($contactSection ? 'editar' : 'criar');
@@ -101,15 +102,41 @@ class RealEstateController extends Controller
             'privacy_text' => ['nullable', 'string', 'max:500'],
             'image_eyebrow' => ['nullable', 'string', 'max:255'],
             'image_title' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
+        unset($data['image']);
 
-        if ($contactSection) {
-            $contactSection->update($data);
-            $message = 'Informações da sessão de contato atualizadas.';
-        } else {
-            RealEstateContactSection::create($data);
-            $message = 'Informações da sessão de contato cadastradas.';
+        $newImagePath = null;
+        $oldImagePath = null;
+        $isUpdate = (bool) $contactSection;
+
+        try {
+            if ($request->hasFile('image')) {
+                $newImagePath = $this->storeContactSectionImage(
+                    $request->file('image'),
+                    $themeManager,
+                    $contactSection?->tenant_id ?? Tenant::current()?->id
+                );
+                $data['image_path'] = $newImagePath;
+                $oldImagePath = $contactSection?->image_path;
+            }
+
+            DB::transaction(function () use (&$contactSection, $data): void {
+                if ($contactSection) {
+                    $contactSection->update($data);
+                } else {
+                    $contactSection = RealEstateContactSection::create($data);
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages([$newImagePath]);
+            throw $exception;
         }
+
+        $this->deleteStoredImages([$oldImagePath]);
+        $message = $isUpdate
+            ? 'Informações da sessão de contato atualizadas.'
+            : 'Informações da sessão de contato cadastradas.';
 
         return redirect()
             ->route('admin.dashboard.realEstate.index', ['tab' => 'leads'])
@@ -142,9 +169,18 @@ class RealEstateController extends Controller
         $lead->tenant_id = $realEstate->tenant_id;
         $lead->save();
 
+        $message = 'Seu interesse foi enviado. Em breve nossa equipe entrará em contato.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+            ], 201);
+        }
+
         return redirect()
             ->to(route('imovel.detail', ['slug' => $realEstate->slug]).'#interest-form')
-            ->with('real_estate_lead_success', 'Seu interesse foi enviado. Em breve nossa equipe entrará em contato.');
+            ->with('real_estate_lead_success', $message);
     }
 
     public function markLeadRead(RealEstateLead $lead)
@@ -625,6 +661,27 @@ class RealEstateController extends Controller
 
         if ($storedPath === false) {
             throw new \RuntimeException('Não foi possível salvar a imagem do imóvel.');
+        }
+
+        return $storedPath;
+    }
+
+    private function storeContactSectionImage(
+        UploadedFile $file,
+        ThemeManager $themeManager,
+        ?int $tenantId
+    ): string {
+        $path = sprintf(
+            'admin/uploads/images/tenants/%s/templates/%s/%s/real-estate-contact',
+            $tenantId ?? 'default',
+            $themeManager->current() ?? 'default',
+            $themeManager->variation() ?? 'default'
+        );
+        $filename = Str::uuid().'.'.$file->extension();
+        $storedPath = Storage::disk('public')->putFileAs($path, $file, $filename);
+
+        if ($storedPath === false) {
+            throw new \RuntimeException('Não foi possível salvar a imagem da sessão de contato.');
         }
 
         return $storedPath;

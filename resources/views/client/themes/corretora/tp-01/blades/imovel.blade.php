@@ -345,7 +345,7 @@
             </div>
         </section>
 
-        <section class="pb-5 bg-white interest-section">
+        <section class="py-0 bg-white interest-section">
             <div class="container-fluid px-0">
                 <div class="row g-0 align-items-stretch">
 
@@ -353,7 +353,7 @@
                     <div class="col-lg-5 d-none d-lg-block">
                         <div class="interest-image h-100">
                             <img
-                                src="{{ asset('build/client/themes/corretora/tp-01/images/form.png') }}"
+                                src="{{ $contactSection?->image_path ? asset('storage/'.$contactSection->image_path) : asset('build/client/themes/corretora/tp-01/images/form.png') }}"
                                 class="w-100 h-100 object-fit-cover"
                                 alt="Conheça nosso empreendimento">
 
@@ -402,6 +402,8 @@
                                 </div>
                             @endif
 
+                            <div id="interest-form-feedback" class="alert d-none" role="alert" aria-live="polite"></div>
+
                             <form
                                 id="interest-form"
                                 action="{{ route('imovel.lead.store', ['slug' => $realEstate->slug]) }}"
@@ -423,7 +425,7 @@
                                             maxlength="255"
                                             required>
                                         @error('name')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            <div class="invalid-feedback d-block interest-field-error">{{ $message }}</div>
                                         @enderror
                                     </div>
 
@@ -440,7 +442,7 @@
                                             maxlength="255"
                                             required>
                                         @error('email')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            <div class="invalid-feedback d-block interest-field-error">{{ $message }}</div>
                                         @enderror
                                     </div>
 
@@ -454,10 +456,12 @@
                                             class="form-control rounded-2 py-3 px-3 font-changa font-15"
                                             placeholder="(00) 00000-0000"
                                             value="{{ old('phone') }}"
-                                            maxlength="50"
+                                            inputmode="numeric"
+                                            autocomplete="tel"
+                                            maxlength="15"
                                             required>
                                         @error('phone')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            <div class="invalid-feedback d-block interest-field-error">{{ $message }}</div>
                                         @enderror
                                     </div>
 
@@ -486,7 +490,7 @@
                                             </option>
                                         </select>
                                         @error('interest')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            <div class="invalid-feedback d-block interest-field-error">{{ $message }}</div>
                                         @enderror
                                     </div>
 
@@ -603,6 +607,158 @@
 
     </div>
 
+    <script>
+        (function () {
+            const form = document.getElementById('interest-form');
+
+            if (!form) {
+                return;
+            }
+
+            const feedback = document.getElementById('interest-form-feedback');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const phoneInput = form.elements.namedItem('phone');
+            const originalButtonContent = submitButton.innerHTML;
+
+            function formatPhone(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 11);
+
+                if (digits.length <= 2) {
+                    return digits ? '(' + digits : '';
+                }
+
+                const areaCode = digits.slice(0, 2);
+                const number = digits.slice(2);
+
+                if (digits.length <= 6) {
+                    return '(' + areaCode + ') ' + number;
+                }
+
+                if (digits.length <= 10) {
+                    return '(' + areaCode + ') ' + number.slice(0, 4) + '-' + number.slice(4);
+                }
+
+                return '(' + areaCode + ') ' + number.slice(0, 5) + '-' + number.slice(5);
+            }
+
+            function applyPhoneMask() {
+                const digitsBeforeCaret = phoneInput.value
+                    .slice(0, phoneInput.selectionStart || 0)
+                    .replace(/\D/g, '').length;
+                const formatted = formatPhone(phoneInput.value);
+                phoneInput.value = formatted;
+
+                let caretPosition = 0;
+                let digitsFound = 0;
+
+                while (caretPosition < formatted.length && digitsFound < digitsBeforeCaret) {
+                    if (/\d/.test(formatted[caretPosition])) {
+                        digitsFound++;
+                    }
+                    caretPosition++;
+                }
+
+                phoneInput.setSelectionRange(caretPosition, caretPosition);
+            }
+
+            phoneInput.addEventListener('input', applyPhoneMask);
+            phoneInput.value = formatPhone(phoneInput.value);
+
+            function clearFieldErrors() {
+                form.querySelectorAll('.interest-field-error').forEach(function (error) {
+                    error.remove();
+                });
+                form.querySelectorAll('.is-invalid').forEach(function (field) {
+                    field.classList.remove('is-invalid');
+                });
+            }
+
+            function showFeedback(message, type) {
+                feedback.className = 'alert alert-' + type;
+                feedback.textContent = message;
+            }
+
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+
+                if (submitButton.disabled) {
+                    return;
+                }
+
+                clearFieldErrors();
+                feedback.classList.add('d-none');
+                submitButton.disabled = true;
+                submitButton.setAttribute('aria-busy', 'true');
+                submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enviando...';
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new FormData(form)
+                    });
+                    let result;
+
+                    try {
+                        result = await response.json();
+                    } catch (error) {
+                        throw new Error('Não foi possível interpretar a resposta do servidor.');
+                    }
+
+                    if (response.status === 422 && result.errors) {
+                        let firstInvalidField = null;
+                        const messages = [];
+
+                        Object.entries(result.errors).forEach(function (entry) {
+                            const fieldName = entry[0];
+                            const fieldMessages = entry[1];
+                            const field = form.elements.namedItem(fieldName);
+                            const message = Array.isArray(fieldMessages) ? fieldMessages[0] : String(fieldMessages);
+
+                            messages.push(message);
+
+                            if (field instanceof HTMLElement) {
+                                field.classList.add('is-invalid');
+                                const error = document.createElement('div');
+                                error.className = 'invalid-feedback d-block interest-field-error';
+                                error.textContent = message;
+                                field.insertAdjacentElement('afterend', error);
+                                firstInvalidField = firstInvalidField || field;
+                            }
+                        });
+
+                        showFeedback(messages[0] || result.message || 'Verifique os dados informados.', 'danger');
+
+                        if (firstInvalidField) {
+                            firstInvalidField.focus();
+                        }
+
+                        return;
+                    }
+
+                    if (!response.ok || result.success !== true) {
+                        throw new Error(result.message || 'Não foi possível enviar seu interesse. Tente novamente.');
+                    }
+
+                    showFeedback(result.message || 'Seu interesse foi enviado com sucesso.', 'success');
+                    form.reset();
+                    form.elements.namedItem('name').value = '';
+                    form.elements.namedItem('email').value = '';
+                    form.elements.namedItem('phone').value = '';
+                    form.elements.namedItem('interest').selectedIndex = 0;
+                } catch (error) {
+                    showFeedback(error.message || 'Não foi possível enviar seu interesse. Tente novamente.', 'danger');
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.removeAttribute('aria-busy');
+                    submitButton.innerHTML = originalButtonContent;
+                }
+            });
+        })();
+    </script>
 
     <style>
         

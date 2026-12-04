@@ -111,7 +111,7 @@
                                 <h5 class="mb-1">Sessão de contato dos imóveis</h5>
                                 <p class="text-muted mb-3">Personalize os textos exibidos junto ao formulário de interesse na página de cada imóvel.</p>
 
-                                <form action="{{ route('admin.dashboard.realEstate.contactSection', ['tab' => 'leads']) }}" method="POST">
+                                <form action="{{ route('admin.dashboard.realEstate.contactSection', ['tab' => 'leads']) }}" method="POST" enctype="multipart/form-data">
                                     @csrf
                                     <input type="hidden" name="tab" value="leads">
 
@@ -139,6 +139,17 @@
                                             <div class="col-12 mb-3">
                                                 <label class="form-label" for="real-estate-contact-description">Descrição *</label>
                                                 <textarea class="form-control" id="real-estate-contact-description" name="description" rows="3" maxlength="5000" required>{{ old('description', $contactSection?->description ?? 'Preencha seus dados e nossa equipe entrará em contato para apresentar todos os detalhes do empreendimento, esclarecer suas dúvidas e ajudar você a encontrar a melhor oportunidade.') }}</textarea>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-image">Imagem da sessão</label>
+                                                <input class="form-control" id="real-estate-contact-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="real-estate-contact-image-help">
+                                                <small id="real-estate-contact-image-help" class="form-text text-muted">Formatos JPG, PNG, GIF ou WEBP; máximo de 5 MB.</small>
+                                                @error('image')
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                                @if ($contactSection?->image_path)
+                                                    <img src="{{ asset('storage/'.$contactSection->image_path) }}" alt="Imagem atual da sessão de contato" class="img-thumbnail mt-2" style="max-height: 180px;">
+                                                @endif
                                             </div>
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label" for="real-estate-contact-image-eyebrow">Chamada sobre a imagem</label>
