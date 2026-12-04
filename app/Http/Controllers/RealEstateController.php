@@ -7,6 +7,7 @@ use App\Models\RealEstateConstructionMedia;
 use App\Models\RealEstateFloorPlan;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
+use App\Models\PropertyConstruction;
 use App\Models\Tag;
 use App\Repositories\SettingThemeRepository;
 use App\Services\ThemeManager;
@@ -450,7 +451,6 @@ class RealEstateController extends Controller
             'construction' => ['nullable', 'array'],
             'construction.title' => ['nullable', 'string', 'max:255'],
             'construction.reference_month' => ['nullable', 'string', 'max:50'],
-            'construction.overall_progress' => ['nullable', 'integer', 'between:0,100'],
             'steps' => ['nullable', 'array'],
             'steps.*.name' => ['nullable', 'string', 'max:255'],
             'steps.*.progress' => ['nullable', 'integer', 'between:0,100'],
@@ -492,16 +492,6 @@ class RealEstateController extends Controller
     private function saveConstruction(RealEstate $realEstate, array $validated): void
     {
         $constructionData = $validated['construction'] ?? [];
-        $construction = $realEstate->construction()->firstOrNew();
-        $construction->fill([
-            'title' => filled($constructionData['title'] ?? null)
-                ? $constructionData['title']
-                : 'Andamento da Obra',
-            'reference_month' => $constructionData['reference_month'] ?? null,
-            'overall_progress' => $constructionData['overall_progress'] ?? 0,
-        ]);
-        $realEstate->construction()->save($construction);
-
         $steps = collect($validated['steps'] ?? [])
             ->filter(static fn (array $step) => filled(trim($step['name'] ?? '')))
             ->values()
@@ -510,6 +500,16 @@ class RealEstateController extends Controller
                 'progress' => $step['progress'] ?? 0,
                 'order' => $step['order'] ?? $index,
             ]);
+
+        $construction = $realEstate->construction()->firstOrNew();
+        $construction->fill([
+            'title' => filled($constructionData['title'] ?? null)
+                ? $constructionData['title']
+                : 'Andamento da Obra',
+            'reference_month' => $constructionData['reference_month'] ?? null,
+            'overall_progress' => PropertyConstruction::calculateOverallProgress($steps),
+        ]);
+        $realEstate->construction()->save($construction);
 
         $construction->steps()->delete();
         $construction->steps()->createMany($steps->all());

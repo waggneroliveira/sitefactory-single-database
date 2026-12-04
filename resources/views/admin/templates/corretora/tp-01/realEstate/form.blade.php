@@ -41,6 +41,7 @@
         $steps = [['name' => '', 'progress' => 0, 'order' => 0]];
     }
 
+    $overallProgress = \App\Models\PropertyConstruction::calculateOverallProgress($steps);
     $nextStepIndex = max(array_map('intval', array_keys($steps))) + 1;
 @endphp
 
@@ -289,8 +290,9 @@
                 <input class="form-control" name="construction[reference_month]" value="{{ old('construction.reference_month', $construction?->reference_month) }}" placeholder="Ex.: Novembro/2026" maxlength="50">
             </div>
             <div class="col-md-3 mb-3">
-                <label class="form-label">Progresso geral (%)</label>
-                <input class="form-control" name="construction[overall_progress]" type="number" min="0" max="100" value="{{ old('construction.overall_progress', $construction?->overall_progress ?? 0) }}">
+                <label class="form-label" for="construction-overall-progress-{{ $formId }}">Progresso geral (%)</label>
+                <input class="form-control" id="construction-overall-progress-{{ $formId }}" type="number" value="{{ $overallProgress }}" readonly>
+                <small class="form-text text-muted">Calculado automaticamente com base nas etapas cadastradas.</small>
             </div>
         </div>
 
@@ -300,7 +302,7 @@
                 <i class="mdi mdi-plus"></i> Adicionar etapa
             </button>
         </div>
-        <div id="construction-steps-{{ $formId }}" data-next-index="{{ $nextStepIndex }}">
+        <div id="construction-steps-{{ $formId }}" class="construction-steps" data-next-index="{{ $nextStepIndex }}" data-form-id="{{ $formId }}">
             @foreach ($steps as $index => $step)
                 <div class="row align-items-end mb-2 construction-step">
                     <input type="hidden" name="steps[{{ $index }}][order]" value="{{ $step['order'] ?? $index }}">

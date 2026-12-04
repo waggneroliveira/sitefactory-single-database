@@ -171,7 +171,7 @@ class RealEstateControllerTest extends TestCase
             'tag_id' => $tagId,
             'title' => 'Residencial Horizonte',
             'features' => "Piscina\nAcademia",
-            'feature_price' => '450000.00',
+            'feature_price' => '450.000,00',
             'construction' => [
                 'title' => 'Obra',
                 'reference_month' => 'Novembro/2026',
@@ -191,6 +191,8 @@ class RealEstateControllerTest extends TestCase
         $this->assertSame('450000.00', $realEstate->feature_price);
         $this->assertSame(2, $realEstate->construction->steps->count());
         $this->assertSame('Estrutura', $realEstate->construction->steps[1]->name);
+        $this->assertSame(73, $realEstate->construction->overall_progress);
+        $this->assertSame(73, $realEstate->construction->calculated_overall_progress);
 
         $controller->update(Request::create('/painel/imoveis/'.$realEstate->id, 'PUT', [
             'tag_id' => $tagId,
@@ -199,7 +201,7 @@ class RealEstateControllerTest extends TestCase
             'construction' => [
                 'title' => 'Andamento',
                 'reference_month' => 'Dezembro/2026',
-                'overall_progress' => 60,
+                'overall_progress' => 99,
             ],
             'steps' => [
                 ['name' => 'Estrutura', 'progress' => 60, 'order' => 0],
@@ -211,8 +213,21 @@ class RealEstateControllerTest extends TestCase
         $this->assertSame($stableSlug, $realEstate->slug);
         $this->assertSame(['Piscina', 'Quadra'], $realEstate->features);
         $this->assertSame(60, $realEstate->construction->overall_progress);
+        $this->assertSame(60, $realEstate->construction->calculated_overall_progress);
         $this->assertCount(1, $realEstate->construction->steps);
         $this->assertSame('Estrutura', $realEstate->construction->steps[0]->name);
+
+        $controller->update(Request::create('/painel/imoveis/'.$realEstate->id, 'PUT', [
+            'title' => 'Residencial Horizonte II',
+            'construction' => ['overall_progress' => 100],
+            'steps' => [
+                ['name' => ' ', 'progress' => 80, 'order' => 0],
+            ],
+        ]), $realEstate, $themeManager);
+
+        $realEstate->refresh()->load('construction.steps');
+        $this->assertSame(0, $realEstate->construction->overall_progress);
+        $this->assertCount(0, $realEstate->construction->steps);
 
         $controller->destroy($realEstate);
 

@@ -176,9 +176,9 @@
                                                 <td>
                                                     @if ($realEstate->construction)
                                                         <div class="progress" style="height: 8px; min-width: 100px;">
-                                                            <div class="progress-bar" role="progressbar" style="width: {{ $realEstate->construction->overall_progress }}%;" aria-valuenow="{{ $realEstate->construction->overall_progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                                            <div class="progress-bar" role="progressbar" style="width: {{ $realEstate->construction->calculated_overall_progress }}%;" aria-valuenow="{{ $realEstate->construction->calculated_overall_progress }}" aria-valuemin="0" aria-valuemax="100"></div>
                                                         </div>
-                                                        <small>{{ $realEstate->construction->overall_progress }}%</small>
+                                                        <small>{{ $realEstate->construction->calculated_overall_progress }}%</small>
                                                     @else
                                                         —
                                                     @endif
@@ -568,12 +568,43 @@
                 </div>
             `);
             container.dataset.nextIndex = String(index + 1);
+            updateConstructionProgress(container);
         }
 
         if (event.target.closest('[data-remove-step]')) {
+            const container = event.target.closest('.construction-steps');
             event.target.closest('.construction-step').remove();
+
+            if (container) {
+                updateConstructionProgress(container);
+            }
         }
     });
+
+    document.addEventListener('input', function (event) {
+        const step = event.target.closest('.construction-step');
+
+        if (step) {
+            updateConstructionProgress(step.parentElement);
+        }
+    });
+
+    function updateConstructionProgress(container) {
+        const overallProgress = document.getElementById('construction-overall-progress-' + container.dataset.formId);
+        const progressValues = Array.from(container.querySelectorAll('.construction-step'))
+            .filter(function (step) {
+                return step.querySelector('input[name$="[name]"]').value.trim() !== '';
+            })
+            .map(function (step) {
+                return Number(step.querySelector('input[name$="[progress]"]').value) || 0;
+            });
+
+        overallProgress.value = progressValues.length
+            ? Math.round(progressValues.reduce(function (total, progress) {
+                return total + progress;
+            }, 0) / progressValues.length)
+            : 0;
+    }
 
     document.addEventListener('DOMContentLoaded', function () {
         const modalId = @json(request('modal', old('modal')));

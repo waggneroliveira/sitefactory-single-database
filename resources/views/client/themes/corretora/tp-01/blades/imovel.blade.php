@@ -293,11 +293,11 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="progress rounded-pill">
-                                                <div class="progress-bar bg-danger" style="width: {{ min(max((int) $construction->overall_progress, 0), 100) }}%"></div>
+                                                <div class="progress-bar bg-danger" style="width: {{ min(max($construction->calculated_overall_progress, 0), 100) }}%"></div>
                                             </div>
                                         </div>
                                         <div class="col-auto font-changa font-16 font-bold text-white fs-5">
-                                            {{ $construction->overall_progress }}%
+                                            {{ $construction->calculated_overall_progress }}%
                                         </div>
                                     </div>
 
@@ -345,129 +345,232 @@
             </div>
         </section>
     
-        <section class="py-0 bg-white">
-            <div class="container-fluid px-0">
-    
-                <div class="row g-0 align-items-center">
-    
-                    <!-- Imagem -->
-                    <div class="col-lg-5 d-none d-lg-block">
-                        <img src="{{asset('build/client/themes/corretora/tp-01/images/form.png')}}"
-                            class="img-fluid w-100 h-100 object-fit-cover"
-                            style="min-height:650px;"
-                            alt="Contato">
+
+<section class="pb-5 bg-white interest-section">
+    <div class="container-fluid px-0">
+        <div class="row g-0 align-items-stretch">
+
+            <!-- Imagem -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="interest-image h-100">
+                    <img
+                        src="{{ asset('build/client/themes/corretora/tp-01/images/form.png') }}"
+                        class="w-100 h-100 object-fit-cover"
+                        alt="Conheça nosso empreendimento">
+                    
+                    <div class="interest-image-overlay">
+                        <span class="text-uppercase font-13 text-white letter-spacing-2">
+                            Seu novo capítulo começa aqui
+                        </span>
+                        <h3 class="text-white fw-light mt-3 mb-0">
+                            Um lugar pensado para transformar sua maneira de viver.
+                        </h3>
                     </div>
-    
-                    <!-- Conteúdo -->
-                    <div class="col-lg-7">
-                        <div class="px-4 px-lg-5 pt-5">
-    
-                            <h2 class="display-6 fw-light text-dark mb-2">
-                                Tenho interesse
-                            </h2>
-    
-                            <div class="mb-5">
-                                <div style="width:120px;height:4px;background:var(--color-button-one);border-radius:20px;"></div>
-                            </div>
-    
-                            <!-- Informações -->
-                            <div class="row gy-4 mb-5">
-    
-                                <div class="col-md-4">
-                                    <div class="d-flex align-items-start">
-                                        <i class="fa-solid fa-phone fs-4 color-yellow me-3 mt-1"></i>
-    
-                                        <div>
-                                            <small class="text-muted d-block font-changa font-14 font-regular">
-                                                Telefone
-                                            </small>
-    
-                                            <strong class="font-changa font-16 font-semibold">
-                                                (71) 99999-9999
-                                            </strong>
-                                        </div>
-                                    </div>
-                                </div>
-    
-                                <div class="col-md-4">
-                                    <div class="d-flex align-items-start">
-                                        <i class="fa-solid fa-envelope fs-4 color-yellow me-3 mt-1"></i>
-    
-                                        <div>
-                                            <small class="text-muted d-block font-changa font-14 font-regular">
-                                                E-mail
-                                            </small>
-    
-                                            <strong class="font-changa font-16 font-semibold">
-                                                contato@empresa.com.br
-                                            </strong>
-                                        </div>
-                                    </div>
-                                </div>
-    
-                                <div class="col-md-4">
-                                    <div class="d-flex align-items-start">
-                                        <i class="fa-solid fa-location-dot fs-4 color-yellow me-3 mt-1"></i>
-    
-                                        <div>
-                                            <small class="text-muted d-block font-changa font-14 font-regular">
-                                                Endereço
-                                            </small>
-    
-                                            <span class="text-muted font-changa font-16 font-semibold">
-                                                Rua Exemplo, 123<br>
-                                                Guarajuba - BA
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-    
-                            </div>
-    
-                            <!-- Formulário -->
-                            <form id="interest-form">
-    
-                                <div class="row g-4">
-    
-                                    <div class="col-12">
-                                        <input
-                                            type="text"
-                                            class="form-control rounded-pill py-2 px-4 h-45 font-changa font-15 font-regular"
-                                            placeholder="Nome">
-                                    </div>
-    
-                                    <div class="col-md-7">
-                                        <input
-                                            type="email"
-                                            class="form-control rounded-pill py-2 px-4 h-45 font-changa font-15 font-regular"
-                                            placeholder="E-mail">
-                                    </div>
-    
-                                    <div class="col-md-5">
-                                        <input
-                                            type="text"
-                                            class="form-control rounded-pill py-2 px-4 h-45 font-changa font-15 font-regular"
-                                            placeholder="Telefone">
-                                    </div>
-    
-                                    <div class="col-12 text-lg-end text-center">
-                                        <button
-                                            class="btn btn-lg rounded-pill px-4 py-2 text-white h-45 font-changa font-16 font-regular bg-yellow text-decoration-none" >
-                                            Solicitar Contato
-                                        </button>
-                                    </div>
-    
-                                </div>
-    
-                            </form>
-    
-                        </div>
-                    </div>
-    
                 </div>
-    
             </div>
-        </section>
+
+            <!-- Conteúdo -->
+            <div class="col-lg-7">
+                <div class="interest-content px-4 px-lg-5 py-5">
+
+                    <span class="text-uppercase font-13 fw-semibold mb-3 d-block"
+                          style="color:var(--color-button-one); letter-spacing:2px;">
+                        Atendimento exclusivo
+                    </span>
+
+                    <h2 class="display-6 fw-light text-dark mb-3">
+                        Vamos conversar sobre seu novo imóvel?
+                    </h2>
+
+                    <p class="text-muted font-15 mb-4" style="max-width:550px; line-height:1.8;">
+                        Preencha seus dados e nossa equipe entrará em contato
+                        para apresentar todos os detalhes do empreendimento,
+                        esclarecer suas dúvidas e ajudar você a encontrar
+                        a melhor oportunidade.
+                    </p>
+
+                    <div class="mb-4">
+                        <div style="width:85px;height:3px;background:var(--color-button-one);border-radius:20px;"></div>
+                    </div>
+
+                    <!-- Formulário -->
+                    <form id="interest-form">
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <label class="form-label font-14 text-dark">
+                                    Nome completo
+                                </label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                    placeholder="Como podemos chamar você?"
+                                    required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label font-14 text-dark">
+                                    E-mail
+                                </label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                    placeholder="seuemail@email.com"
+                                    required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label font-14 text-dark">
+                                    WhatsApp
+                                </label>
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                    placeholder="(00) 00000-0000"
+                                    required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label font-14 text-dark">
+                                    Como podemos ajudar?
+                                </label>
+                                <select
+                                    name="interest"
+                                    class="form-select rounded-2 py-3 px-3 font-changa font-15"
+                                    required>
+                                    <option value="" selected disabled>
+                                        Selecione seu interesse
+                                    </option>
+                                    <option value="Conhecer o empreendimento">
+                                        Quero conhecer o empreendimento
+                                    </option>
+                                    <option value="Consultar valores e condições">
+                                        Quero consultar valores e condições
+                                    </option>
+                                    <option value="Agendar uma visita">
+                                        Quero agendar uma visita
+                                    </option>
+                                    <option value="Outras informações">
+                                        Quero receber mais informações
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button
+                                    type="submit"
+                                    class="btn btn-lg rounded-pill px-5 py-3 bg-button-one text-white font-changa font-15 w-100 w-md-auto">
+                                    Tenho interesse no empreendimento
+                                    <i class="mdi mdi-arrow-right ms-2"></i>
+                                </button>
+
+                                <p class="text-muted font-12 mt-3 mb-0">
+                                    <i class="mdi mdi-lock-outline me-1"></i>
+                                    Seus dados serão utilizados exclusivamente para contato.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .interest-section {
+        overflow: hidden;
+    }
+
+    .interest-image {
+        position: relative;
+        min-height: 650px;
+        overflow: hidden;
+    }
+
+    .interest-image img {
+        position: absolute;
+        inset: 0;
+        transition: transform .6s ease;
+    }
+
+    .interest-image:hover img {
+        transform: scale(1.03);
+    }
+
+    .interest-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            0deg,
+            rgba(0,0,0,.65) 0%,
+            rgba(0,0,0,.05) 75%
+        );
+    }
+
+    .interest-image-overlay {
+        position: absolute;
+        z-index: 2;
+        bottom: 55px;
+        left: 45px;
+        right: 45px;
+    }
+
+    .interest-image-overlay h3 {
+        font-size: 32px;
+        line-height: 1.3;
+        max-width: 430px;
+    }
+
+    .interest-content {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .interest-content .form-control,
+    .interest-content .form-select {
+        border: 1px solid #e5e5e5;
+        background-color: #fafafa;
+        box-shadow: none;
+        min-height: 50px;
+    }
+
+    .interest-content .form-control:focus,
+    .interest-content .form-select:focus {
+        border-color: var(--color-button-one);
+        background-color: #fff;
+    }
+
+    .interest-content .form-label {
+        margin-bottom: 8px;
+    }
+
+    @media(max-width: 991px) {
+        .interest-content {
+            max-width: 100%;
+        }
+    }
+
+    @media(max-width: 576px) {
+        .interest-content {
+            padding: 35px 22px !important;
+        }
+
+        .interest-content h2 {
+            font-size: 30px;
+        }
+    }
+</style>
+
     </div>
 
 
