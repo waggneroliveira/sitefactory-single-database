@@ -360,19 +360,19 @@
                     <ul class="navbar-nav mx-auto align-items-lg-center gap-1">
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header active position-relative" href="{{route('index')}}">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('index') ? 'active' : '' }}" href="{{ route('index') }}">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header" href="#">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">
                                 Quem Somos
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header" href="{{route('imovel')}}">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('imovel') ? 'active' : '' }}" href="{{ route('imovel') }}">
                                 Imóveis
                             </a>
                         </li>
@@ -384,13 +384,13 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header" href="#">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('blog', 'blogAll', 'blog-inner') ? 'active' : '' }}" href="{{ route('blogAll') }}">
                                 Blog
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header" href="#">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
                                 Contato
                             </a>
                         </li>

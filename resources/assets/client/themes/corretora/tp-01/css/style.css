@@ -7,21 +7,43 @@
 .nav-link{
     color:#1f2937;
     letter-spacing:.06em;
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    transition:color .2s ease;
 }
 
 .nav-link:hover{
     color:var(--yellow-color)
 }
 
-.nav-link.active::after{
+.navbar-nav .nav-link::after{
     content:"";
     position:absolute;
-    left:20%;
-    bottom:-18px;
-    width:60%;
-    height:4px;
-    background:var(--yellow-color);
-    border-radius:10px;
+    left:.5rem;
+    right:.5rem;
+    bottom:.2rem;
+    height:3px;
+    border-radius:999px;
+    background:linear-gradient(90deg, transparent, var(--yellow-color) 18%, var(--yellow-color) 82%, transparent);
+    box-shadow:0 0 10px rgba(253,194,12,.45);
+    transform:scaleX(0);
+    transform-origin:center;
+    transition:transform .24s ease;
+}
+
+.navbar-nav .nav-link.active{
+    color:var(--yellow-color);
+}
+
+.navbar-nav .nav-link.active::after{
+    transform:scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .navbar-nav .nav-link::after{
+        transition:none;
+    }
 }
 
 /* =========================
