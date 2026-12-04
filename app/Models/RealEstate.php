@@ -99,6 +99,12 @@ class RealEstate extends Model
             ->orderBy('id');
     }
 
+    public function floorPlans()
+    {
+        return $this->hasMany(RealEstateFloorPlan::class)
+            ->orderBy('id');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         $activityLogService = new ActivityLogService($this);

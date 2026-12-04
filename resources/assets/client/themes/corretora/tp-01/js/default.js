@@ -180,20 +180,49 @@
     if (!constructionSwiperEl || typeof Swiper === "undefined") return;
 
     const slides = constructionSwiperEl.querySelectorAll(".swiper-slide");
-
-    new Swiper(constructionSwiperEl, {
+    const options = {
       slidesPerView: 1,
       loop: slides.length > 1,
       watchOverflow: true,
-      navigation: {
+    };
+
+    if (slides.length > 1) {
+      options.navigation = {
         nextEl: constructionSwiperEl.querySelector(".swiper-button-next"),
         prevEl: constructionSwiperEl.querySelector(".swiper-button-prev"),
-      },
-      pagination: {
+      };
+      options.pagination = {
         el: constructionSwiperEl.querySelector(".swiper-pagination"),
         clickable: true,
-      },
-    });
+      };
+    }
+
+    new Swiper(constructionSwiperEl, options);
+  });
+
+  /* ==========================
+     SWIPER – PLANTAS BAIXAS
+  ========================== */
+  window.addEventListener("load", function () {
+    const floorPlanSwiperEl = document.querySelector(".gallery-planta-baixa");
+
+    if (!floorPlanSwiperEl || typeof Swiper === "undefined") return;
+
+    const slides = floorPlanSwiperEl.querySelectorAll(".swiper-slide");
+    const options = {
+      slidesPerView: 1,
+      loop: slides.length > 1,
+      watchOverflow: true,
+    };
+
+    if (slides.length > 1) {
+      options.navigation = {
+        nextEl: floorPlanSwiperEl.querySelector(".swiper-button-next"),
+        prevEl: floorPlanSwiperEl.querySelector(".swiper-button-prev"),
+      };
+    }
+
+    new Swiper(floorPlanSwiperEl, options);
   });
 
   /* ==========================

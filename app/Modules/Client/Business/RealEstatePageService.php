@@ -90,6 +90,7 @@ class RealEstatePageService
                 'tag',
                 'construction.steps',
                 'constructionMedia',
+                'floorPlans',
                 'galleries' => fn ($query) => $query->active()->sorting(),
             ])
                 ->active()

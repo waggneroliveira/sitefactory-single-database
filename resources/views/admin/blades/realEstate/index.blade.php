@@ -355,6 +355,14 @@
                         class="d-none">
                         @csrf
                     </form>
+                    <form
+                        id="property-floor-plans-upload-{{ $realEstate->id }}"
+                        action="{{ route('admin.dashboard.realEstate.floorPlan.store', ['realEstate' => $realEstate->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'content']) }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="d-none">
+                        @csrf
+                    </form>
                     @foreach ($realEstate->galleries as $gallery)
                         <form
                             id="property-gallery-delete-{{ $gallery->id }}"
@@ -369,6 +377,16 @@
                         <form
                             id="property-construction-media-delete-{{ $media->id }}"
                             action="{{ route('admin.dashboard.realEstate.construction.media.destroy', ['realEstate' => $realEstate->id, 'constructionMedia' => $media->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'construction']) }}"
+                            method="POST"
+                            class="d-none">
+                            @csrf
+                            @method('DELETE')
+                        </form>
+                    @endforeach
+                    @foreach ($realEstate->floorPlans as $floorPlan)
+                        <form
+                            id="property-floor-plan-delete-{{ $floorPlan->id }}"
+                            action="{{ route('admin.dashboard.realEstate.floorPlan.destroy', ['realEstate' => $realEstate->id, 'floorPlan' => $floorPlan->id, 'tab' => 'imoveis', 'modal' => 'realestate-edit-'.$realEstate->id, 'property_tab' => 'content']) }}"
                             method="POST"
                             class="d-none">
                             @csrf
@@ -577,7 +595,12 @@
                 || firstError.startsWith('youtube_url')
             ) {
                 tabSelector = '[data-bs-target^="#property-construction-"]';
-            } else if (firstError.startsWith('about_') || firstError.startsWith('reason_')) {
+            } else if (
+                @json(request('property_tab') === 'content')
+                || firstError.startsWith('floor_plans')
+                || firstError.startsWith('about_')
+                || firstError.startsWith('reason_')
+            ) {
                 tabSelector = '[data-bs-target^="#property-content-"]';
             }
 

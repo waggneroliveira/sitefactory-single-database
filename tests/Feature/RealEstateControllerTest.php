@@ -6,6 +6,7 @@ use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
 use App\Models\RealEstateConstructionMedia;
+use App\Models\RealEstateFloorPlan;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\Tag;
@@ -106,6 +107,14 @@ class RealEstateControllerTest extends TestCase
             $table->string('type', 20);
             $table->string('file')->nullable();
             $table->text('youtube_url')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('real_estate_floor_plans', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->foreignId('real_estate_id')->constrained()->cascadeOnDelete();
+            $table->string('file');
             $table->timestamps();
         });
 
@@ -380,6 +389,10 @@ class RealEstateControllerTest extends TestCase
             'type' => 'image',
             'file' => 'real-estate-construction/horizonte-obra.jpg',
         ]);
+        $floorPlan = RealEstateFloorPlan::create([
+            'real_estate_id' => $realEstate->id,
+            'file' => 'real-estate-floor-plans/horizonte-planta.jpg',
+        ]);
         $themeManager = \Mockery::mock(ThemeManager::class);
         $themeManager->shouldReceive('theme')->once()->andReturn(null);
 
@@ -391,6 +404,8 @@ class RealEstateControllerTest extends TestCase
             [$constructionImage->file],
             $data['realEstate']->constructionMedia->pluck('file')->all()
         );
+        $this->assertTrue($data['realEstate']->relationLoaded('floorPlans'));
+        $this->assertSame([$floorPlan->file], $data['realEstate']->floorPlans->pluck('file')->all());
     }
 
     public function test_it_uploads_multiple_gallery_images_and_removes_them_from_the_property(): void
@@ -512,6 +527,68 @@ class RealEstateControllerTest extends TestCase
         $this->assertStringContainsString('property_tab=construction', $imageResponse->getTargetUrl());
         $this->assertStringContainsString('property_tab=construction', $videoResponse->getTargetUrl());
         $this->assertDatabaseCount('real_estate_construction_media', 0);
+    }
+
+    public function test_it_uploads_and_removes_floor_plan_images_for_the_property_tenant(): void
+    {
+        Storage::fake('public');
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $realEstate->tenant_id = 73;
+        $realEstate->save();
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('current')->andReturn('corretora');
+        $themeManager->shouldReceive('variation')->andReturn('tp-01');
+        $controller = new RealEstateController();
+
+        $controller->storeFloorPlans(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/plantas-baixas', 'POST', [], [], [
+                'floor_plans' => [
+                    UploadedFile::fake()->image('planta-tipo-a.jpg'),
+                    UploadedFile::fake()->image('planta-tipo-b.png'),
+                ],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+
+        $floorPlans = $realEstate->floorPlans()->get();
+        $this->assertCount(2, $floorPlans);
+        $this->assertSame([73, 73], $floorPlans->pluck('tenant_id')->all());
+        $this->assertStringContainsString('/tenants/73/', $floorPlans[0]->file);
+        Storage::disk('public')->assertExists($floorPlans[0]->file);
+        Storage::disk('public')->assertExists($floorPlans[1]->file);
+
+        $controller->destroyFloorPlan($realEstate, $floorPlans[0]);
+
+        $this->assertDatabaseMissing('real_estate_floor_plans', ['id' => $floorPlans[0]->id]);
+        Storage::disk('public')->assertMissing($floorPlans[0]->file);
+    }
+
+    public function test_it_rejects_floor_plan_images_over_two_megabytes_and_non_images(): void
+    {
+        Storage::fake('public');
+        $realEstate = RealEstate::create(['title' => 'Residencial Horizonte']);
+        $controller = new RealEstateController();
+        $themeManager = \Mockery::mock(ThemeManager::class);
+
+        $largeImageResponse = $controller->storeFloorPlans(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/plantas-baixas', 'POST', [], [], [
+                'floor_plans' => [UploadedFile::fake()->image('grande.jpg')->size(2049)],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+        $nonImageResponse = $controller->storeFloorPlans(
+            Request::create('/painel/imoveis/'.$realEstate->id.'/plantas-baixas', 'POST', [], [], [
+                'floor_plans' => [UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf')],
+            ]),
+            $realEstate,
+            $themeManager
+        );
+
+        $this->assertStringContainsString('property_tab=content', $largeImageResponse->getTargetUrl());
+        $this->assertStringContainsString('property_tab=content', $nonImageResponse->getTargetUrl());
+        $this->assertDatabaseCount('real_estate_floor_plans', 0);
     }
 
     public function test_the_property_card_renders_legacy_nested_feature_json(): void

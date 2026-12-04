@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
 use App\Models\RealEstateConstructionMedia;
+use App\Models\RealEstateFloorPlan;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\Tag;
@@ -29,7 +30,13 @@ class RealEstateController extends Controller
             return $check;
         }
 
-        $realEstates = RealEstate::with(['tag', 'construction.steps', 'galleries', 'constructionMedia'])
+        $realEstates = RealEstate::with([
+            'tag',
+            'construction.steps',
+            'galleries',
+            'constructionMedia',
+            'floorPlans',
+        ])
             ->latest()
             ->get();
         $tags = Tag::orderBy('sorting')->orderBy('name')->get();
@@ -350,13 +357,66 @@ class RealEstateController extends Controller
             ->with('success', 'Arquivo removido do andamento da obra.');
     }
 
+    public function storeFloorPlans(Request $request, RealEstate $realEstate, ThemeManager $themeManager)
+    {
+        $this->authorizeAction('editar');
+        $validator = Validator::make($request->all(), [
+            'floor_plans' => ['required', 'array', 'min:1'],
+            'floor_plans.*' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->floorPlanRedirect($realEstate)
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $newImages = [];
+
+        try {
+            DB::transaction(function () use ($request, $realEstate, $themeManager, &$newImages) {
+                foreach ($request->file('floor_plans', []) as $file) {
+                    $path = $this->storeFloorPlanImage($file, $realEstate, $themeManager);
+                    $newImages[] = $path;
+
+                    $floorPlan = $realEstate->floorPlans()->make(['file' => $path]);
+                    $floorPlan->tenant_id = $realEstate->tenant_id;
+                    $floorPlan->save();
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteStoredImages($newImages);
+            throw $exception;
+        }
+
+        return $this->floorPlanRedirect($realEstate)
+            ->with('success', 'Plantas baixas adicionadas ao imóvel.');
+    }
+
+    public function destroyFloorPlan(RealEstate $realEstate, RealEstateFloorPlan $floorPlan)
+    {
+        $this->authorizeAction('editar');
+        abort_unless(
+            (int) $floorPlan->real_estate_id === (int) $realEstate->id
+                && (int) $floorPlan->tenant_id === (int) $realEstate->tenant_id,
+            404
+        );
+
+        $file = $floorPlan->file;
+        DB::transaction(fn () => $floorPlan->delete());
+        $this->deleteStoredImages([$file]);
+
+        return $this->floorPlanRedirect($realEstate)
+            ->with('success', 'Planta baixa removida do imóvel.');
+    }
+
     public function destroy(RealEstate $realEstate)
     {
         $this->authorizeAction('remover');
         $images = array_merge(array_filter([
             $realEstate->about_path_image,
             $realEstate->reason_path_image,
-        ]), $realEstate->galleries()->pluck('file')->all(), $realEstate->constructionMedia()->pluck('file')->all());
+        ]), $realEstate->galleries()->pluck('file')->all(), $realEstate->constructionMedia()->pluck('file')->all(), $realEstate->floorPlans()->pluck('file')->all());
 
         DB::transaction(fn () => $realEstate->delete());
         $this->deleteStoredImages($images);
@@ -516,6 +576,36 @@ class RealEstateController extends Controller
             'tab' => 'imoveis',
             'modal' => 'realestate-edit-'.$realEstate->id,
             'property_tab' => 'construction',
+        ]);
+    }
+
+    private function storeFloorPlanImage(
+        UploadedFile $file,
+        RealEstate $realEstate,
+        ThemeManager $themeManager
+    ): string {
+        $path = sprintf(
+            'admin/uploads/images/tenants/%s/templates/%s/%s/real-estate-floor-plans',
+            $realEstate->tenant_id,
+            $themeManager->current() ?? 'default',
+            $themeManager->variation() ?? 'default'
+        );
+        $filename = Str::uuid().'.'.$file->extension();
+        $storedPath = Storage::disk('public')->putFileAs($path, $file, $filename);
+
+        if ($storedPath === false) {
+            throw new \RuntimeException('Não foi possível salvar a planta baixa do imóvel.');
+        }
+
+        return $storedPath;
+    }
+
+    private function floorPlanRedirect(RealEstate $realEstate)
+    {
+        return redirect()->route('admin.dashboard.realEstate.index', [
+            'tab' => 'imoveis',
+            'modal' => 'realestate-edit-'.$realEstate->id,
+            'property_tab' => 'content',
         ]);
     }
 

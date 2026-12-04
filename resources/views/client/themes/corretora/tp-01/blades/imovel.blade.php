@@ -8,6 +8,7 @@
             ->filter()
             ->unique()
             ->values();
+        $floorPlans = $realEstate->floorPlans;
         $features = $realEstate->features ?? [];
 
         if (is_string($features)) {
@@ -307,25 +308,33 @@
                 </div>
             </section>
 
-            <section id="floor-plan" class="container col-12 my-5">
-                <h2 class="font-mobi font-changa text-center font-48 font-semibold color-green">Planta baixa</h2>
+            @if ($floorPlans->isNotEmpty())
+                <section id="floor-plan" class="container col-12 my-5">
+                    <h2 class="font-mobi font-changa text-center font-48 font-semibold color-green">Planta baixa</h2>
 
-                <div class="galery-content mt-5">
-                    <div class="swiper gallery-planta-baixa rounded-2">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/plan.png')}}" loading="lazy" alt="Imagem 1" /></div>
-                            <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/plan.png')}}" loading="lazy" alt="Imagem 1" /></div>
-                            <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/plan.png')}}" loading="lazy" alt="Imagem 1" /></div>
-                            <div class="swiper-slide d-flex justify-content-center align-items-center"><img src="{{asset('build/client/themes/corretora/tp-01/images/plan.png')}}" loading="lazy" alt="Imagem 1" /></div>
-                        </div>
-                        <!-- Setas de navegação do Swiper -->
-                        <div class="imovel-navigation-swiper">
-                           <div class="swiper-button-prev"></div>
-                           <div class="swiper-button-next"></div>
+                    <div class="galery-content mt-5">
+                        <div class="swiper gallery-planta-baixa rounded-2">
+                            <div class="swiper-wrapper">
+                                @foreach ($floorPlans as $floorPlan)
+                                    <div class="swiper-slide d-flex justify-content-center align-items-center">
+                                        <img
+                                            src="{{ asset('storage/'.$floorPlan->file) }}"
+                                            loading="lazy"
+                                            alt="Planta baixa do imóvel {{ $realEstate->title }}"
+                                            style="width: auto; max-width: 100%; max-height: 600px; object-fit: contain;">
+                                    </div>
+                                @endforeach
+                            </div>
+                            @if ($floorPlans->count() > 1)
+                                <div class="imovel-navigation-swiper">
+                                    <div class="swiper-button-prev"></div>
+                                    <div class="swiper-button-next"></div>
+                                </div>
+                            @endif
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            @endif
         </div>
 
         <section class="maps">

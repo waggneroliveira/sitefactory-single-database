@@ -33,6 +33,7 @@
     $aboutTextareaId = 'property-about-text-' . $formId;
     $reasonTextareaId = 'property-reason-text-' . $formId;
     $galleryUploadFormId = 'property-gallery-upload-' . ($realEstate?->id ?? $formId);
+    $floorPlansUploadFormId = 'property-floor-plans-upload-' . ($realEstate?->id ?? $formId);
     $constructionImagesFormId = 'property-construction-images-upload-' . ($realEstate?->id ?? $formId);
     $constructionVideoFormId = 'property-construction-video-upload-' . ($realEstate?->id ?? $formId);
 
@@ -223,6 +224,58 @@
                 @endif
             </div>
         </div>
+
+        <hr>
+
+        <h5>Plantas baixas</h5>
+        @if ($realEstate?->exists)
+            <div class="border rounded-3 p-3 mb-4">
+                <label class="form-label fw-semibold" for="property-floor-plans-{{ $formId }}">Adicionar imagens das plantas baixas</label>
+                <input
+                    class="form-control"
+                    id="property-floor-plans-{{ $formId }}"
+                    type="file"
+                    name="floor_plans[]"
+                    form="{{ $floorPlansUploadFormId }}"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    multiple
+                    required>
+                <small class="form-text text-muted d-block mt-2">Selecione uma ou mais imagens. O limite é de 2 MB por imagem.</small>
+                <button class="btn btn-primary mt-3" type="submit" form="{{ $floorPlansUploadFormId }}">
+                    <i class="mdi mdi-upload me-1"></i> Enviar plantas baixas
+                </button>
+            </div>
+
+            @if ($realEstate->floorPlans->isNotEmpty())
+                <div class="row g-3">
+                    @foreach ($realEstate->floorPlans as $floorPlan)
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="border rounded-3 p-2 h-100">
+                                <img
+                                    src="{{ asset('storage/'.$floorPlan->file) }}"
+                                    class="img-fluid rounded-2 w-100"
+                                    style="height: 150px; object-fit: contain;"
+                                    alt="Planta baixa do imóvel {{ $realEstate->title }}"
+                                    loading="lazy">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger w-100 mt-2 btSubmitDeleteItem"
+                                    form="property-floor-plan-delete-{{ $floorPlan->id }}"
+                                    aria-label="Remover planta baixa">
+                                    <i class="mdi mdi-delete-outline me-1"></i> Remover
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted mb-0">Ainda não há plantas baixas cadastradas para este imóvel.</p>
+            @endif
+        @else
+            <div class="alert alert-info mb-0">
+                Salve o imóvel para habilitar o cadastro das plantas baixas.
+            </div>
+        @endif
     </div>
 
     <div class="tab-pane fade" id="property-construction-{{ $formId }}" role="tabpanel" aria-labelledby="property-construction-tab-{{ $formId }}">
