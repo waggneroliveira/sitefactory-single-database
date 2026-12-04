@@ -8,6 +8,7 @@ use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -41,6 +42,37 @@ class RealEstate extends Model
         'active' => 'boolean',
         'highlights' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $realEstate): void {
+            if (filled($realEstate->slug)) {
+                return;
+            }
+
+            $baseSlug = Str::slug($realEstate->title ?? '') ?: 'imovel';
+            $slug = $baseSlug;
+            $suffix = 2;
+
+            do {
+                $query = static::withoutGlobalScopes()->where('slug', $slug);
+
+                if ($realEstate->tenant_id === null) {
+                    $query->whereNull('tenant_id');
+                } else {
+                    $query->where('tenant_id', $realEstate->tenant_id);
+                }
+
+                if (! $query->exists()) {
+                    break;
+                }
+
+                $slug = $baseSlug.'-'.$suffix++;
+            } while (true);
+
+            $realEstate->slug = $slug;
+        });
+    }
 
     public function scopeActive($query){
         return $query->where('active', 1);

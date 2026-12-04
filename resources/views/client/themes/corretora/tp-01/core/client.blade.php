@@ -372,7 +372,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('imoveis') ? 'active' : '' }}" href="{{ route('imoveis') }}">
+                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('imoveis', 'imovel.detail') ? 'active' : '' }}" href="{{ route('imoveis') }}">
                                 Imóveis
                             </a>
                         </li>

@@ -83,6 +83,19 @@ class RealEstatePageService
         ];
     }
 
+    public function getDetailData(string $slug, ThemeManager $themeManager): array
+    {
+        return [
+            'realEstate' => RealEstate::with(['tag', 'construction.steps'])
+                ->active()
+                ->where('slug', $slug)
+                ->firstOrFail(),
+            'theme' => $themeManager,
+            'themeData' => $themeManager->theme(),
+            'tenantTheme' => Tenant::current(),
+        ];
+    }
+
     public function getSearchTags()
     {
         return Tag::query()

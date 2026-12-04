@@ -68,7 +68,7 @@
                             <span class="font-changa font-20 font-semibold color-yellow text-accent">R$ {{ number_format($realEstate->feature_price, 2, ',', '.') }}</span>
                         </div>
                     @endif
-                    <a href="{{ route('contact') }}" class="btn btn-sm btn-outline-dark rounded-2 px-3">Fale conosco <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('imovel.detail', ['slug' => $realEstate->slug]) }}" class="btn btn-sm btn-outline-dark rounded-2 px-3">Ver imóvel <i class="bi bi-arrow-right"></i></a>
                 </div>
             </div>
         </div>

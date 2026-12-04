@@ -101,9 +101,11 @@ Route::middleware([NeedsTenant::class])->group(function () {
     });
 
 
-    Route::get('imovel', function () {
-        return view('client.themes.corretora.tp-01.blades.imovel');
-    })->name('imovel');
+    Route::get('imovel', fn () => redirect()->route('imoveis'))
+        ->name('imovel');
+
+    Route::get('imovel/{slug}', [RealEstatePageController::class, 'show'])
+        ->name('imovel.detail');
 
     Route::get('imoveis', [RealEstatePageController::class, 'index'])
         ->name('imoveis');

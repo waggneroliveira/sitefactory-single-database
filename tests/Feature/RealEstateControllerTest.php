@@ -41,8 +41,10 @@ class RealEstateControllerTest extends TestCase
 
         Schema::create('real_estates', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->foreignId('tag_id')->nullable()->constrained('tags')->nullOnDelete();
             $table->string('title')->nullable();
+            $table->string('slug')->nullable();
             $table->string('description')->nullable();
             $table->json('features')->nullable();
             $table->string('feature_price_title')->nullable();
@@ -149,6 +151,8 @@ class RealEstateControllerTest extends TestCase
 
         $realEstate = RealEstate::with('construction.steps')->firstOrFail();
         $this->assertSame('Residencial Horizonte', $realEstate->title);
+        $stableSlug = $realEstate->slug;
+        $this->assertSame('residencial-horizonte', $stableSlug);
         $this->assertSame(['Piscina', 'Academia'], $realEstate->features);
         $this->assertSame('450000.00', $realEstate->feature_price);
         $this->assertSame(2, $realEstate->construction->steps->count());
@@ -170,6 +174,7 @@ class RealEstateControllerTest extends TestCase
 
         $realEstate->refresh()->load('construction.steps');
         $this->assertSame('Residencial Horizonte II', $realEstate->title);
+        $this->assertSame($stableSlug, $realEstate->slug);
         $this->assertSame(['Piscina', 'Quadra'], $realEstate->features);
         $this->assertSame(60, $realEstate->construction->overall_progress);
         $this->assertCount(1, $realEstate->construction->steps);
@@ -285,6 +290,48 @@ class RealEstateControllerTest extends TestCase
         $this->assertSame($features, RealEstate::firstOrFail()->features);
     }
 
+    public function test_it_generates_unique_slugs_for_properties(): void
+    {
+        $firstProperty = new RealEstate(['title' => 'Residencial Horizonte']);
+        $firstProperty->tenant_id = 1;
+        $firstProperty->save();
+
+        $otherTenantProperty = new RealEstate(['title' => 'Residencial Horizonte']);
+        $otherTenantProperty->tenant_id = 2;
+        $otherTenantProperty->save();
+
+        $secondProperty = new RealEstate(['title' => 'Residencial Horizonte']);
+        $secondProperty->tenant_id = 1;
+        $secondProperty->save();
+
+        $this->assertSame('residencial-horizonte', $firstProperty->slug);
+        $this->assertSame('residencial-horizonte', $otherTenantProperty->slug);
+        $this->assertSame('residencial-horizonte-2', $secondProperty->slug);
+    }
+
+    public function test_the_public_detail_service_returns_only_active_properties(): void
+    {
+        $activeProperty = RealEstate::create([
+            'title' => 'Residencial Horizonte',
+            'active' => true,
+        ]);
+        RealEstate::create([
+            'title' => 'Residencial Inativo',
+            'active' => false,
+        ]);
+        $themeManager = \Mockery::mock(ThemeManager::class);
+        $themeManager->shouldReceive('theme')->once()->andReturn(null);
+
+        $service = new RealEstatePageService();
+        $data = $service->getDetailData($activeProperty->slug, $themeManager);
+
+        $this->assertSame($activeProperty->id, $data['realEstate']->id);
+        $this->assertTrue($data['realEstate']->active);
+
+        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $service->getDetailData('residencial-inativo', $themeManager);
+    }
+
     public function test_the_property_card_renders_legacy_nested_feature_json(): void
     {
         $tagId = DB::table('tags')->insertGetId([
@@ -302,6 +349,7 @@ class RealEstateControllerTest extends TestCase
         DB::table('real_estates')->insert([
             'tag_id' => $tagId,
             'title' => 'Residencial Horizonte',
+            'slug' => 'residencial-horizonte',
             'description' => 'Descrição do imóvel',
             'features' => json_encode([json_encode($features)]),
             'created_at' => now(),
@@ -317,6 +365,7 @@ class RealEstateControllerTest extends TestCase
         $this->assertStringContainsString('2', $html);
         $this->assertStringContainsString('mdi-bed', $html);
         $this->assertStringContainsString('Garagem', $html);
+        $this->assertStringContainsString('/imovel/residencial-horizonte', $html);
     }
 
     public function test_public_property_search_filters_active_properties_by_keyword_tag_and_price(): void

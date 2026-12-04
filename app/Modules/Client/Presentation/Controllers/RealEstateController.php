@@ -31,4 +31,21 @@ class RealEstateController
             ->with('theme', $theme)
             ->with('tenantTheme', $tenantTheme);
     }
+
+    public function show(string $slug, ThemeManager $theme): View
+    {
+        $tenantTheme = Tenant::current();
+        $data = $this->service->getDetailData($slug, $theme);
+        $viewName = $theme->view('imovel');
+
+        if (ViewFacade::exists($viewName)) {
+            return view($viewName, $data)
+                ->with('theme', $theme)
+                ->with('tenantTheme', $tenantTheme);
+        }
+
+        return view($theme->error('404'))
+            ->with('theme', $theme)
+            ->with('tenantTheme', $tenantTheme);
+    }
 }
