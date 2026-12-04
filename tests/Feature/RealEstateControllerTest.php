@@ -6,7 +6,9 @@ use App\Http\Controllers\RealEstateController;
 use App\Http\Controllers\TagController;
 use App\Models\RealEstate;
 use App\Models\RealEstateConstructionMedia;
+use App\Models\RealEstateContactSection;
 use App\Models\RealEstateFloorPlan;
+use App\Models\RealEstateLead;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\Tag;
@@ -115,6 +117,32 @@ class RealEstateControllerTest extends TestCase
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->foreignId('real_estate_id')->constrained()->cascadeOnDelete();
             $table->string('file');
+            $table->timestamps();
+        });
+
+        Schema::create('real_estate_leads', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->foreignId('real_estate_id')->constrained()->cascadeOnDelete();
+            $table->string('name');
+            $table->string('email');
+            $table->string('phone', 50);
+            $table->string('interest');
+            $table->boolean('is_read')->default(false);
+            $table->boolean('is_responded')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('real_estate_contact_sections', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable()->unique();
+            $table->string('eyebrow')->nullable();
+            $table->string('title');
+            $table->text('description');
+            $table->string('button_text')->nullable();
+            $table->string('privacy_text')->nullable();
+            $table->string('image_eyebrow')->nullable();
+            $table->string('image_title')->nullable();
             $table->timestamps();
         });
 
@@ -272,6 +300,74 @@ class RealEstateControllerTest extends TestCase
         ]);
     }
 
+    public function test_it_receives_property_leads_and_tracks_read_and_response_statuses(): void
+    {
+        $realEstate = RealEstate::create([
+            'title' => 'Residencial Horizonte',
+            'active' => true,
+        ]);
+        $controller = new RealEstateController;
+
+        $response = $controller->storeLead(Request::create('/imovel/'.$realEstate->slug.'/contato', 'POST', [
+            'name' => 'Ana Silva',
+            'email' => 'ana@example.com',
+            'phone' => '(11) 99999-0000',
+            'interest' => 'Agendar uma visita',
+        ]), $realEstate->slug);
+
+        $lead = RealEstateLead::firstOrFail();
+        $this->assertSame($realEstate->id, $lead->real_estate_id);
+        $this->assertSame('Ana Silva', $lead->name);
+        $this->assertFalse($lead->is_read);
+        $this->assertFalse($lead->is_responded);
+        $this->assertSame(route('imovel.detail', ['slug' => $realEstate->slug]).'#interest-form', $response->getTargetUrl());
+
+        $controller->markLeadRead($lead);
+        $this->assertTrue($lead->fresh()->is_read);
+
+        $controller->updateLeadResponse(Request::create('/painel/imoveis/leads/'.$lead->id.'/respondido', 'PATCH', [
+            'is_responded' => '1',
+        ]), $lead);
+        $this->assertTrue($lead->fresh()->is_responded);
+
+        $controller->updateLeadResponse(Request::create('/painel/imoveis/leads/'.$lead->id.'/respondido', 'PATCH', [
+            'is_responded' => '0',
+        ]), $lead);
+        $this->assertFalse($lead->fresh()->is_responded);
+        $this->assertSame(0, RealEstateLead::where('is_read', false)->count());
+    }
+
+    public function test_it_saves_contact_section_content_once_and_updates_it(): void
+    {
+        $controller = new RealEstateController;
+        $controller->saveContactSection(Request::create('/painel/imoveis/contato-sessao', 'POST', [
+            'eyebrow' => 'Fale com um especialista',
+            'title' => 'Vamos conversar?',
+            'description' => 'Deixe seus dados para receber informações.',
+            'button_text' => 'Quero saber mais',
+            'privacy_text' => 'Usaremos seus dados para contato.',
+            'image_eyebrow' => 'Seu próximo endereço',
+            'image_title' => 'Viva bem.',
+        ]));
+
+        $contactSection = RealEstateContactSection::firstOrFail();
+        $this->assertSame('Vamos conversar?', $contactSection->title);
+        $this->assertSame('Quero saber mais', $contactSection->button_text);
+
+        $controller->saveContactSection(Request::create('/painel/imoveis/contato-sessao', 'POST', [
+            'eyebrow' => 'Atendimento',
+            'title' => 'Fale conosco',
+            'description' => 'Nossa equipe está disponível.',
+            'button_text' => 'Enviar contato',
+            'privacy_text' => 'Dados protegidos.',
+            'image_eyebrow' => 'Seu futuro',
+            'image_title' => 'Um novo começo.',
+        ]));
+
+        $this->assertDatabaseCount('real_estate_contact_sections', 1);
+        $this->assertSame('Fale conosco', $contactSection->fresh()->title);
+    }
+
     public function test_it_creates_the_session_information_once_and_updates_it_on_later_saves(): void
     {
         $controller = new RealEstateController;
@@ -408,11 +504,16 @@ class RealEstateControllerTest extends TestCase
             'real_estate_id' => $realEstate->id,
             'file' => 'real-estate-floor-plans/horizonte-planta.jpg',
         ]);
+        $contactSection = RealEstateContactSection::create([
+            'title' => 'Fale com nossa equipe',
+            'description' => 'Enviaremos mais informações.',
+        ]);
         $themeManager = \Mockery::mock(ThemeManager::class);
         $themeManager->shouldReceive('theme')->once()->andReturn(null);
 
         $data = (new RealEstatePageService())->getDetailData($realEstate->slug, $themeManager);
 
+        $this->assertSame($contactSection->id, $data['contactSection']->id);
         $this->assertSame([$activeImage->file], $data['realEstate']->galleries->pluck('file')->all());
         $this->assertTrue($data['realEstate']->relationLoaded('constructionMedia'));
         $this->assertSame(

@@ -7,6 +7,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DownloadFichaController;
 use App\Http\Controllers\FormIndexController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\RealEstateController as RealEstateLeadController;
 use App\Http\Controllers\SeoGoogleController;
 use App\Http\Middleware\AuthClientMiddleware;
 use App\Http\Middleware\NeedsTenant;
@@ -106,6 +107,9 @@ Route::middleware([NeedsTenant::class])->group(function () {
 
     Route::get('imovel/{slug}', [RealEstatePageController::class, 'show'])
         ->name('imovel.detail');
+
+    Route::post('imovel/{slug}/contato', [RealEstateLeadController::class, 'storeLead'])
+        ->name('imovel.lead.store');
 
     Route::get('imoveis', [RealEstatePageController::class, 'index'])
         ->name('imoveis');

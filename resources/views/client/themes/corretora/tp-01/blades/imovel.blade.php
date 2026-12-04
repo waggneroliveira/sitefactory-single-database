@@ -344,232 +344,262 @@
                 @endif
             </div>
         </section>
-    
 
-<section class="pb-5 bg-white interest-section">
-    <div class="container-fluid px-0">
-        <div class="row g-0 align-items-stretch">
+        <section class="pb-5 bg-white interest-section">
+            <div class="container-fluid px-0">
+                <div class="row g-0 align-items-stretch">
 
-            <!-- Imagem -->
-            <div class="col-lg-5 d-none d-lg-block">
-                <div class="interest-image h-100">
-                    <img
-                        src="{{ asset('build/client/themes/corretora/tp-01/images/form.png') }}"
-                        class="w-100 h-100 object-fit-cover"
-                        alt="Conheça nosso empreendimento">
-                    
-                    <div class="interest-image-overlay">
-                        <span class="text-uppercase font-13 text-white letter-spacing-2">
-                            Seu novo capítulo começa aqui
-                        </span>
-                        <h3 class="text-white fw-light mt-3 mb-0">
-                            Um lugar pensado para transformar sua maneira de viver.
-                        </h3>
-                    </div>
-                </div>
-            </div>
+                    <!-- Imagem -->
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div class="interest-image h-100">
+                            <img
+                                src="{{ asset('build/client/themes/corretora/tp-01/images/form.png') }}"
+                                class="w-100 h-100 object-fit-cover"
+                                alt="Conheça nosso empreendimento">
 
-            <!-- Conteúdo -->
-            <div class="col-lg-7">
-                <div class="interest-content px-4 px-lg-5 py-5">
-
-                    <span class="text-uppercase font-13 fw-semibold mb-3 d-block"
-                          style="color:var(--color-button-one); letter-spacing:2px;">
-                        Atendimento exclusivo
-                    </span>
-
-                    <h2 class="display-6 fw-light text-dark mb-3">
-                        Vamos conversar sobre seu novo imóvel?
-                    </h2>
-
-                    <p class="text-muted font-15 mb-4" style="max-width:550px; line-height:1.8;">
-                        Preencha seus dados e nossa equipe entrará em contato
-                        para apresentar todos os detalhes do empreendimento,
-                        esclarecer suas dúvidas e ajudar você a encontrar
-                        a melhor oportunidade.
-                    </p>
-
-                    <div class="mb-4">
-                        <div style="width:85px;height:3px;background:var(--color-button-one);border-radius:20px;"></div>
+                            <div class="interest-image-overlay">
+                                <span class="text-uppercase font-13 text-white letter-spacing-2">
+                                    {{ $contactSection?->image_eyebrow ?: 'Seu novo capítulo começa aqui' }}
+                                </span>
+                                <h3 class="text-white fw-light mt-3 mb-0">
+                                    {{ $contactSection?->image_title ?: 'Um lugar pensado para transformar sua maneira de viver.' }}
+                                </h3>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Formulário -->
-                    <form id="interest-form">
+                    <!-- Conteúdo -->
+                    <div class="col-lg-7">
+                        <div class="interest-content px-4 px-lg-5 py-5">
 
-                        <div class="row g-3">
+                            <span class="text-uppercase font-13 fw-semibold mb-3 d-block text-dark"
+                                style="letter-spacing:2px;">
+                                {{ $contactSection?->eyebrow ?: 'Atendimento exclusivo' }}
+                            </span>
 
-                            <div class="col-12">
-                                <label class="form-label font-14 text-dark">
-                                    Nome completo
-                                </label>
-                                <input
-                                    type="text"
-                                    name="name"
-                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
-                                    placeholder="Como podemos chamar você?"
-                                    required>
+                            <h2 class="display-6 fw-light text-dark mb-3">
+                                {{ $contactSection?->title ?: 'Vamos conversar sobre seu novo imóvel?' }}
+                            </h2>
+
+                            <p class="text-muted font-15 mb-4" style="max-width:550px; line-height:1.8;">
+                                {!! nl2br(e($contactSection?->description ?: 'Preencha seus dados e nossa equipe entrará em contato para apresentar todos os detalhes do empreendimento, esclarecer suas dúvidas e ajudar você a encontrar a melhor oportunidade.')) !!}
+                            </p>
+
+                            <div class="mb-4">
+                                <div style="width:85px;height:3px;background:var(--color-button-one);border-radius:20px;"></div>
                             </div>
 
-                            <div class="col-md-6">
-                                <label class="form-label font-14 text-dark">
-                                    E-mail
-                                </label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
-                                    placeholder="seuemail@email.com"
-                                    required>
-                            </div>
+                            <!-- Formulário -->
+                            @if (session('real_estate_lead_success'))
+                                <div class="alert alert-success" role="status">
+                                    {{ session('real_estate_lead_success') }}
+                                </div>
+                            @endif
 
-                            <div class="col-md-6">
-                                <label class="form-label font-14 text-dark">
-                                    WhatsApp
-                                </label>
-                                <input
-                                    type="tel"
-                                    name="phone"
-                                    class="form-control rounded-2 py-3 px-3 font-changa font-15"
-                                    placeholder="(00) 00000-0000"
-                                    required>
-                            </div>
+                            @if ($errors->hasAny(['name', 'email', 'phone', 'interest']))
+                                <div class="alert alert-danger" role="alert">
+                                    Verifique os dados informados e tente novamente.
+                                </div>
+                            @endif
 
-                            <div class="col-12">
-                                <label class="form-label font-14 text-dark">
-                                    Como podemos ajudar?
-                                </label>
-                                <select
-                                    name="interest"
-                                    class="form-select rounded-2 py-3 px-3 font-changa font-15"
-                                    required>
-                                    <option value="" selected disabled>
-                                        Selecione seu interesse
-                                    </option>
-                                    <option value="Conhecer o empreendimento">
-                                        Quero conhecer o empreendimento
-                                    </option>
-                                    <option value="Consultar valores e condições">
-                                        Quero consultar valores e condições
-                                    </option>
-                                    <option value="Agendar uma visita">
-                                        Quero agendar uma visita
-                                    </option>
-                                    <option value="Outras informações">
-                                        Quero receber mais informações
-                                    </option>
-                                </select>
-                            </div>
+                            <form
+                                id="interest-form"
+                                action="{{ route('imovel.lead.store', ['slug' => $realEstate->slug]) }}"
+                                method="POST">
+                                @csrf
 
-                            <div class="col-12 mt-4">
-                                <button
-                                    type="submit"
-                                    class="btn btn-lg rounded-pill px-5 py-3 bg-button-one text-white font-changa font-15 w-100 w-md-auto">
-                                    Tenho interesse no empreendimento
-                                    <i class="mdi mdi-arrow-right ms-2"></i>
-                                </button>
+                                <div class="row g-3">
 
-                                <p class="text-muted font-12 mt-3 mb-0">
-                                    <i class="mdi mdi-lock-outline me-1"></i>
-                                    Seus dados serão utilizados exclusivamente para contato.
-                                </p>
-                            </div>
+                                    <div class="col-12">
+                                        <label class="form-label font-14 text-dark">
+                                            Nome completo
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                            placeholder="Como podemos chamar você?"
+                                            value="{{ old('name') }}"
+                                            maxlength="255"
+                                            required>
+                                        @error('name')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label font-14 text-dark">
+                                            E-mail
+                                        </label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                            placeholder="seuemail@email.com"
+                                            value="{{ old('email') }}"
+                                            maxlength="255"
+                                            required>
+                                        @error('email')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label font-14 text-dark">
+                                            WhatsApp
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            name="phone"
+                                            class="form-control rounded-2 py-3 px-3 font-changa font-15"
+                                            placeholder="(00) 00000-0000"
+                                            value="{{ old('phone') }}"
+                                            maxlength="50"
+                                            required>
+                                        @error('phone')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label font-14 text-dark">
+                                            Como podemos ajudar?
+                                        </label>
+                                        <select
+                                            name="interest"
+                                            class="form-select rounded-2 py-3 px-3 font-changa font-15"
+                                            required>
+                                            <option value="" disabled @selected(!old('interest'))>
+                                                Selecione seu interesse
+                                            </option>
+                                            <option value="Conhecer o empreendimento" @selected(old('interest') === 'Conhecer o empreendimento')>
+                                                Quero conhecer o empreendimento
+                                            </option>
+                                            <option value="Consultar valores e condições" @selected(old('interest') === 'Consultar valores e condições')>
+                                                Quero consultar valores e condições
+                                            </option>
+                                            <option value="Agendar uma visita" @selected(old('interest') === 'Agendar uma visita')>
+                                                Quero agendar uma visita
+                                            </option>
+                                            <option value="Outras informações" @selected(old('interest') === 'Outras informações')>
+                                                Quero receber mais informações
+                                            </option>
+                                        </select>
+                                        @error('interest')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-12 mt-4">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-lg rounded-pill px-5 py-3 bg-button-one text-white font-changa font-15 w-100 w-md-auto">
+                                            {{ $contactSection?->button_text ?: 'Tenho interesse no empreendimento' }}
+                                            <i class="mdi mdi-arrow-right ms-2"></i>
+                                        </button>
+
+                                        <p class="text-muted font-12 mt-3 mb-0">
+                                            <i class="mdi mdi-lock-outline me-1"></i>
+                                            {{ $contactSection?->privacy_text ?: 'Seus dados serão utilizados exclusivamente para contato.' }}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </form>
 
                         </div>
-
-                    </form>
+                    </div>
 
                 </div>
             </div>
+        </section>
 
-        </div>
-    </div>
-</section>
+        <style>
+            .interest-section {
+                overflow: hidden;
+            }
 
-<style>
-    .interest-section {
-        overflow: hidden;
-    }
+            .interest-image {
+                position: relative;
+                min-height: 650px;
+                overflow: hidden;
+            }
 
-    .interest-image {
-        position: relative;
-        min-height: 650px;
-        overflow: hidden;
-    }
+            .interest-image img {
+                position: absolute;
+                inset: 0;
+                transition: transform .6s ease;
+            }
 
-    .interest-image img {
-        position: absolute;
-        inset: 0;
-        transition: transform .6s ease;
-    }
+            .interest-image:hover img {
+                transform: scale(1.03);
+            }
 
-    .interest-image:hover img {
-        transform: scale(1.03);
-    }
+            .interest-image::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    0deg,
+                    rgba(0,0,0,.65) 0%,
+                    rgba(0,0,0,.05) 75%
+                );
+            }
 
-    .interest-image::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            0deg,
-            rgba(0,0,0,.65) 0%,
-            rgba(0,0,0,.05) 75%
-        );
-    }
+            .interest-image-overlay {
+                position: absolute;
+                z-index: 2;
+                bottom: 55px;
+                left: 45px;
+                right: 45px;
+            }
 
-    .interest-image-overlay {
-        position: absolute;
-        z-index: 2;
-        bottom: 55px;
-        left: 45px;
-        right: 45px;
-    }
+            .interest-image-overlay h3 {
+                font-size: 32px;
+                line-height: 1.3;
+                max-width: 430px;
+            }
 
-    .interest-image-overlay h3 {
-        font-size: 32px;
-        line-height: 1.3;
-        max-width: 430px;
-    }
+            .interest-content {
+                max-width: 850px;
+                margin: 0 auto;
+            }
 
-    .interest-content {
-        max-width: 850px;
-        margin: 0 auto;
-    }
+            .interest-content .form-control,
+            .interest-content .form-select {
+                border: 1px solid #e5e5e5;
+                background-color: #fafafa;
+                box-shadow: none;
+                min-height: 50px;
+            }
 
-    .interest-content .form-control,
-    .interest-content .form-select {
-        border: 1px solid #e5e5e5;
-        background-color: #fafafa;
-        box-shadow: none;
-        min-height: 50px;
-    }
+            .interest-content .form-control:focus,
+            .interest-content .form-select:focus {
+                border-color: var(--color-button-one);
+                background-color: #fff;
+            }
 
-    .interest-content .form-control:focus,
-    .interest-content .form-select:focus {
-        border-color: var(--color-button-one);
-        background-color: #fff;
-    }
+            .interest-content .form-label {
+                margin-bottom: 8px;
+            }
 
-    .interest-content .form-label {
-        margin-bottom: 8px;
-    }
+            @media(max-width: 991px) {
+                .interest-content {
+                    max-width: 100%;
+                }
+            }
 
-    @media(max-width: 991px) {
-        .interest-content {
-            max-width: 100%;
-        }
-    }
+            @media(max-width: 576px) {
+                .interest-content {
+                    padding: 35px 22px !important;
+                }
 
-    @media(max-width: 576px) {
-        .interest-content {
-            padding: 35px 22px !important;
-        }
-
-        .interest-content h2 {
-            font-size: 30px;
-        }
-    }
-</style>
+                .interest-content h2 {
+                    font-size: 30px;
+                }
+            }
+        </style>
 
     </div>
 

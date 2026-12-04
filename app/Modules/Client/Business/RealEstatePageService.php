@@ -5,6 +5,7 @@ namespace App\Modules\Client\Business;
 use App\Models\BannerInner;
 use App\Models\Contact;
 use App\Models\RealEstate;
+use App\Models\RealEstateContactSection;
 use App\Models\RealEstateSection;
 use App\Models\Tag;
 use App\Models\Tenant;
@@ -99,6 +100,7 @@ class RealEstatePageService
             'theme' => $themeManager,
             'themeData' => $themeManager->theme(),
             'tenantTheme' => Tenant::current(),
+            'contactSection' => RealEstateContactSection::first(),
         ];
     }
 

@@ -105,6 +105,11 @@ class RealEstate extends Model
             ->orderBy('id');
     }
 
+    public function leads()
+    {
+        return $this->hasMany(RealEstateLead::class);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         $activityLogService = new ActivityLogService($this);

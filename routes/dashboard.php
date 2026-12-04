@@ -208,6 +208,12 @@ Route::prefix('painel/')->group(function () {
         ->name('admin.dashboard.realEstate.floorPlan.destroy');
         Route::post('imoveis/informacao-sessao', [RealEstateController::class, 'saveSection'])
         ->name('admin.dashboard.realEstate.section');
+        Route::post('imoveis/contato-sessao', [RealEstateController::class, 'saveContactSection'])
+        ->name('admin.dashboard.realEstate.contactSection');
+        Route::post('imoveis/leads/{lead}/visualizar', [RealEstateController::class, 'markLeadRead'])
+        ->name('admin.dashboard.realEstate.lead.read');
+        Route::patch('imoveis/leads/{lead}/respondido', [RealEstateController::class, 'updateLeadResponse'])
+        ->name('admin.dashboard.realEstate.lead.response');
         Route::patch('imoveis/{realEstate}/toggle-field', [RealEstateController::class, 'toggleField'])
         ->name('admin.dashboard.realEstate.toggleField');
         Route::resource('tags', TagController::class)

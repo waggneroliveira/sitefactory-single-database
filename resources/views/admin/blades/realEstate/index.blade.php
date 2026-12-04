@@ -7,6 +7,8 @@
     $canEdit = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.editar');
     $canDelete = Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('imoveis.remover');
     $canManageSession = $realEstateSection ? $canEdit : $canCreate;
+    $canManageContact = $contactSection ? $canEdit : $canCreate;
+    $leadToView = $leads->firstWhere('id', (int) request('view_lead'));
 @endphp
 
 <style>
@@ -57,6 +59,11 @@
                             </a>
                         </li>
                         <li class="nav-item" role="presentation">
+                            <a class="nav-link {{ $currentTab === 'leads' ? 'active' : '' }}" href="#real-estate-leads-pane" data-bs-toggle="tab" role="tab" aria-selected="{{ $currentTab === 'leads' ? 'true' : 'false' }}">
+                                Leads <span class="badge {{ $unreadLeadsCount ? 'bg-danger' : 'bg-secondary' }}">{{ $unreadLeadsCount }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation">
                             <a class="nav-link {{ $currentTab === 'tags' ? 'active' : '' }}" href="#tags-pane" data-bs-toggle="tab" role="tab" aria-selected="{{ $currentTab === 'tags' ? 'true' : 'false' }}">
                                 Etiquetas <span class="badge bg-secondary">{{ $tags->count() }}</span>
                             </a>
@@ -97,6 +104,133 @@
                                     </div>
                                 @endif
                             </form>
+                        </div>
+
+                        <div class="tab-pane fade {{ $currentTab === 'leads' ? 'show active' : '' }}" id="real-estate-leads-pane" role="tabpanel">
+                            <div class="mb-4">
+                                <h5 class="mb-1">Sessão de contato dos imóveis</h5>
+                                <p class="text-muted mb-3">Personalize os textos exibidos junto ao formulário de interesse na página de cada imóvel.</p>
+
+                                <form action="{{ route('admin.dashboard.realEstate.contactSection', ['tab' => 'leads']) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="tab" value="leads">
+
+                                    @if ($errors->any() && old('tab') === 'leads')
+                                        <div class="alert alert-danger">
+                                            <strong>Não foi possível salvar. Verifique:</strong>
+                                            <ul class="mb-0 mt-1">
+                                                @foreach ($errors->all() as $error)
+                                                    <li>{{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+
+                                    <fieldset @disabled(!$canManageContact)>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-eyebrow">Chamada curta</label>
+                                                <input class="form-control" id="real-estate-contact-eyebrow" name="eyebrow" value="{{ old('eyebrow', $contactSection?->eyebrow ?? 'Atendimento exclusivo') }}" maxlength="255">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-title">Título *</label>
+                                                <input class="form-control" id="real-estate-contact-title" name="title" value="{{ old('title', $contactSection?->title ?? 'Vamos conversar sobre seu novo imóvel?') }}" maxlength="255" required>
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="form-label" for="real-estate-contact-description">Descrição *</label>
+                                                <textarea class="form-control" id="real-estate-contact-description" name="description" rows="3" maxlength="5000" required>{{ old('description', $contactSection?->description ?? 'Preencha seus dados e nossa equipe entrará em contato para apresentar todos os detalhes do empreendimento, esclarecer suas dúvidas e ajudar você a encontrar a melhor oportunidade.') }}</textarea>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-image-eyebrow">Chamada sobre a imagem</label>
+                                                <input class="form-control" id="real-estate-contact-image-eyebrow" name="image_eyebrow" value="{{ old('image_eyebrow', $contactSection?->image_eyebrow ?? 'Seu novo capítulo começa aqui') }}" maxlength="255">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-image-title">Texto sobre a imagem</label>
+                                                <input class="form-control" id="real-estate-contact-image-title" name="image_title" value="{{ old('image_title', $contactSection?->image_title ?? 'Um lugar pensado para transformar sua maneira de viver.') }}" maxlength="255">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-button">Texto do botão</label>
+                                                <input class="form-control" id="real-estate-contact-button" name="button_text" value="{{ old('button_text', $contactSection?->button_text ?? 'Tenho interesse no empreendimento') }}" maxlength="255">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label" for="real-estate-contact-privacy">Aviso de privacidade</label>
+                                                <input class="form-control" id="real-estate-contact-privacy" name="privacy_text" value="{{ old('privacy_text', $contactSection?->privacy_text ?? 'Seus dados serão utilizados exclusivamente para contato.') }}" maxlength="500">
+                                            </div>
+                                        </div>
+                                    </fieldset>
+
+                                    @if ($canManageContact)
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary">
+                                                {{ $contactSection ? 'Salvar sessão de contato' : 'Cadastrar sessão de contato' }}
+                                            </button>
+                                        </div>
+                                    @endif
+                                </form>
+                            </div>
+
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="mb-1">Leads de imóveis</h5>
+                                    <p class="text-muted mb-0">Visualize os contatos recebidos e atualize o status de resposta.</p>
+                                </div>
+                                <span class="badge {{ $unreadLeadsCount ? 'bg-danger' : 'bg-secondary' }}">
+                                    {{ $unreadLeadsCount }} não lido(s)
+                                </span>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-centered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Contato</th>
+                                            <th>Imóvel</th>
+                                            <th>Interesse</th>
+                                            <th>Recebido em</th>
+                                            <th>Leitura</th>
+                                            <th>Resposta</th>
+                                            <th>Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($leads as $lead)
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ $lead->name }}</strong>
+                                                    <div class="text-muted">{{ $lead->email }}</div>
+                                                    <div class="text-muted">{{ $lead->phone }}</div>
+                                                </td>
+                                                <td>{{ $lead->realEstate?->title ?? 'Imóvel removido' }}</td>
+                                                <td>{{ $lead->interest }}</td>
+                                                <td>{{ $lead->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                                <td>
+                                                    <span class="badge {{ $lead->is_read ? 'bg-secondary' : 'bg-warning text-dark' }}">
+                                                        {{ $lead->is_read ? 'Lido' : 'Não lido' }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge {{ $lead->is_responded ? 'bg-success' : 'bg-secondary' }}">
+                                                        {{ $lead->is_responded ? 'Respondido' : 'Pendente' }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <form action="{{ route('admin.dashboard.realEstate.lead.read', ['lead' => $lead->id]) }}" method="POST">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                            <i class="mdi mdi-eye-outline me-1"></i> Visualizar
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center text-muted py-4">Nenhum lead recebido para os imóveis.</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
                         <div class="tab-pane fade {{ $currentTab === 'imoveis' ? 'show active' : '' }}" id="real-estates-pane" role="tabpanel">
@@ -284,6 +418,50 @@
         </div>
     </div>
 </div>
+
+@if ($leadToView)
+    <div class="modal fade" id="real-estate-lead-view" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h4 class="modal-title">Lead recebido</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nome</dt>
+                        <dd class="col-sm-8">{{ $leadToView->name }}</dd>
+                        <dt class="col-sm-4">E-mail</dt>
+                        <dd class="col-sm-8"><a href="mailto:{{ $leadToView->email }}">{{ $leadToView->email }}</a></dd>
+                        <dt class="col-sm-4">WhatsApp</dt>
+                        <dd class="col-sm-8"><a href="tel:{{ $leadToView->phone }}">{{ $leadToView->phone }}</a></dd>
+                        <dt class="col-sm-4">Imóvel</dt>
+                        <dd class="col-sm-8">{{ $leadToView->realEstate?->title ?? 'Imóvel removido' }}</dd>
+                        <dt class="col-sm-4">Interesse</dt>
+                        <dd class="col-sm-8">{{ $leadToView->interest }}</dd>
+                        <dt class="col-sm-4">Recebido em</dt>
+                        <dd class="col-sm-8">{{ $leadToView->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">{{ $leadToView->is_responded ? 'Respondido' : 'Pendente de resposta' }}</dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    @if ($canEdit)
+                        <form action="{{ route('admin.dashboard.realEstate.lead.response', ['lead' => $leadToView->id]) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="is_responded" value="{{ $leadToView->is_responded ? '0' : '1' }}">
+                            <button type="submit" class="btn {{ $leadToView->is_responded ? 'btn-outline-secondary' : 'btn-success' }}">
+                                {{ $leadToView->is_responded ? 'Marcar como não respondido' : 'Marcar como respondido' }}
+                            </button>
+                        </form>
+                    @endif
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
 
 @if ($canCreate)
     <div class="modal fade real-estate-modal" id="realestate-create" data-ckeditor-configured tabindex="-1" aria-hidden="true">
@@ -642,6 +820,17 @@
                     window.bootstrap.Tab.getOrCreateInstance(tabButton).show();
                 }
             }
+        }
+
+        const leadModal = document.getElementById('real-estate-lead-view');
+
+        if (leadModal && window.bootstrap) {
+            window.bootstrap.Modal.getOrCreateInstance(leadModal).show();
+            leadModal.addEventListener('hidden.bs.modal', function () {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('view_lead');
+                window.history.replaceState({}, '', url);
+            });
         }
     });
 </script>

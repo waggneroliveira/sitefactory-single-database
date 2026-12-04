@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\RealEstate;
 use App\Models\RealEstateConstructionMedia;
+use App\Models\RealEstateContactSection;
 use App\Models\RealEstateFloorPlan;
+use App\Models\RealEstateLead;
 use App\Models\RealEstateSection;
 use App\Models\ProductGallery;
 use App\Models\PropertyConstruction;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class RealEstateController extends Controller
@@ -40,14 +43,20 @@ class RealEstateController extends Controller
         ])
             ->latest()
             ->get();
+        $leads = RealEstateLead::with('realEstate')->latest()->get();
+        $unreadLeadsCount = RealEstateLead::where('is_read', false)->count();
         $tags = Tag::orderBy('sorting')->orderBy('name')->get();
         $realEstateSection = RealEstateSection::first();
+        $contactSection = RealEstateContactSection::first();
         $theme = $themeManager;
 
         return view('admin.blades.realEstate.index', compact(
             'realEstates',
+            'leads',
+            'unreadLeadsCount',
             'tags',
             'realEstateSection',
+            'contactSection',
             'theme',
             'settingTheme'
         ));
@@ -77,6 +86,95 @@ class RealEstateController extends Controller
         return redirect()
             ->route('admin.dashboard.realEstate.index', ['tab' => 'session'])
             ->with('success', $message);
+    }
+
+    public function saveContactSection(Request $request)
+    {
+        $contactSection = RealEstateContactSection::first();
+        $this->authorizeAction($contactSection ? 'editar' : 'criar');
+
+        $data = $request->validate([
+            'eyebrow' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:5000'],
+            'button_text' => ['nullable', 'string', 'max:255'],
+            'privacy_text' => ['nullable', 'string', 'max:500'],
+            'image_eyebrow' => ['nullable', 'string', 'max:255'],
+            'image_title' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if ($contactSection) {
+            $contactSection->update($data);
+            $message = 'Informações da sessão de contato atualizadas.';
+        } else {
+            RealEstateContactSection::create($data);
+            $message = 'Informações da sessão de contato cadastradas.';
+        }
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index', ['tab' => 'leads'])
+            ->with('success', $message);
+    }
+
+    public function storeLead(Request $request, string $slug)
+    {
+        $realEstate = RealEstate::active()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:50'],
+            'interest' => [
+                'required',
+                'string',
+                Rule::in([
+                    'Conhecer o empreendimento',
+                    'Consultar valores e condições',
+                    'Agendar uma visita',
+                    'Outras informações',
+                ]),
+            ],
+        ]);
+
+        $lead = $realEstate->leads()->make($validated);
+        $lead->tenant_id = $realEstate->tenant_id;
+        $lead->save();
+
+        return redirect()
+            ->to(route('imovel.detail', ['slug' => $realEstate->slug]).'#interest-form')
+            ->with('real_estate_lead_success', 'Seu interesse foi enviado. Em breve nossa equipe entrará em contato.');
+    }
+
+    public function markLeadRead(RealEstateLead $lead)
+    {
+        $this->authorizeAction('visualizar');
+        $lead->update(['is_read' => true]);
+
+        return redirect()->route('admin.dashboard.realEstate.index', [
+            'tab' => 'leads',
+            'view_lead' => $lead->id,
+        ]);
+    }
+
+    public function updateLeadResponse(Request $request, RealEstateLead $lead)
+    {
+        $this->authorizeAction('editar');
+
+        $validated = $request->validate([
+            'is_responded' => ['required', 'boolean'],
+        ]);
+        $lead->update(['is_responded' => $request->boolean('is_responded')]);
+
+        return redirect()
+            ->route('admin.dashboard.realEstate.index', [
+                'tab' => 'leads',
+                'view_lead' => $lead->id,
+            ])
+            ->with('success', $lead->is_responded
+                ? 'Lead marcado como respondido.'
+                : 'Lead marcado como não respondido.');
     }
 
     public function store(Request $request, ThemeManager $themeManager)
