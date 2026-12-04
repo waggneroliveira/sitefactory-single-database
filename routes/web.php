@@ -22,6 +22,7 @@ use App\Modules\Client\Presentation\Controllers\DocumentationController;
 use App\Modules\Client\Presentation\Controllers\EventPageController;
 use App\Modules\Client\Presentation\Controllers\HomePageController;
 use App\Modules\Client\Presentation\Controllers\ProductPageController;
+use App\Modules\Client\Presentation\Controllers\RealEstateController as RealEstatePageController;
 use App\Modules\Client\Presentation\Controllers\TemplatePageController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -103,6 +104,9 @@ Route::middleware([NeedsTenant::class])->group(function () {
     Route::get('imovel', function () {
         return view('client.themes.corretora.tp-01.blades.imovel');
     })->name('imovel');
+
+    Route::get('imoveis', [RealEstatePageController::class, 'index'])
+        ->name('imoveis');
 
     Route::get('politica-de-privacidade', [HomePageController::class, 'policePrivacy'])
         ->name('privacy-police');

@@ -22,19 +22,30 @@
             ))
             : [];
     @endphp
-    <div class="col-md-6 col-lg-3">
+    @php
+        $imageUrl = $realEstate->about_path_image
+            ? asset('storage/'.$realEstate->about_path_image)
+            : ($realEstate->reason_path_image
+                ? asset('storage/'.$realEstate->reason_path_image)
+                : asset('build/client/themes/corretora/tp-01/images/slide.jpg'));
+    @endphp
+    <div class="col-md-6 col-lg-4">
         <div class="card bg-transparent border-1 shadow-sm card-shadow h-100">
             <div class="image position-relative">
                 <div class="status d-flex justify-content-between align-items-start position-absolute">
-                    <span class="badge badge-featured rounded-2 text-uppercase font-changa font-12 font-semibold color-yellow"></i> {{$realEstate->tag->name}}</span>
+                    @if ($realEstate->tag)
+                        <span class="badge badge-featured rounded-2 text-uppercase font-changa font-12 font-semibold color-yellow">
+                            {{ $realEstate->tag->name }}
+                        </span>
+                    @endif
                 </div>
-                <img src="{{asset('build/client/themes/corretora/tp-01/images/slide.jpg')}}" class="card-img-top property-img" alt="Apartamento moderno">
+                <img src="{{ $imageUrl }}" class="card-img-top property-img" alt="{{ $realEstate->title }}" loading="lazy">
             </div>
             <div class="card-body bg-transparent">
-                <h5 class="card-title font-changa font-15 font-semibold color-yellow my-0">{{$realEstate->title}}</h5>
-                <p class="card-text text-muted small"> {!! substr(strip_tags($realEstate->description), 0, 100) !!}...</p>
+                <h5 class="card-title font-changa font-15 font-semibold color-yellow my-0">{{ $realEstate->title }}</h5>
+                <p class="card-text text-muted small">{{ \Illuminate\Support\Str::limit(strip_tags($realEstate->description ?? ''), 100) }}</p>
                 <div class="d-flex flex-wrap gap-3 mb-3 small">
-                    @foreach ($realEstate->features ?? [] as $feature)
+                    @foreach ($features as $feature)
                         <div class="d-flex align-items-center gap-1">
                             @if (!empty($feature['icon']))
                                 <i class="mdi {{ $feature['icon'] }} font-18"></i>
@@ -51,11 +62,13 @@
                     @endforeach
                 </div>
                 <div class="d-flex justify-content-between align-items-end">
-                    <div class="d-flex flex-column">
-                        <small>{{$realEstate->feature_price_title}}</small>
-                        <span class="font-changa font-20 font-semibold color-yellow text-accent">R$ {{ number_format($realEstate->feature_price, 2, ',', '.') }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-outline-dark rounded-pill px-3">Detalhes <i class="bi bi-arrow-right"></i></a>
+                    @if ($realEstate->feature_price !== null)
+                        <div class="d-flex flex-column">
+                            <small>{{ $realEstate->feature_price_title }}</small>
+                            <span class="font-changa font-20 font-semibold color-yellow text-accent">R$ {{ number_format($realEstate->feature_price, 2, ',', '.') }}</span>
+                        </div>
+                    @endif
+                    <a href="{{ route('contact') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">Fale conosco <i class="bi bi-arrow-right"></i></a>
                 </div>
             </div>
         </div>

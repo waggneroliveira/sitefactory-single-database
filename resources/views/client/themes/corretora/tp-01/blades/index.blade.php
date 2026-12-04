@@ -204,7 +204,7 @@
             </div>
             <!-- chamada extra -->
             <div class="text-center text-lg-end mt-5">
-                <a href="{{route('imovel')}}" class="bg-button-one border text-decoration-none color-button-one border-white px-5 py-3 rounded-3 font-changa font-16 font-semibold">Ver todos os imóveis <i class="bi bi-chevron-right"></i></a>
+                <a href="{{ route('imoveis') }}" class="bg-button-one border text-decoration-none color-button-one border-white px-5 py-3 rounded-3 font-changa font-16 font-semibold">Ver todos os imóveis <i class="bi bi-chevron-right"></i></a>
             </div>
         </div>
     </section>
