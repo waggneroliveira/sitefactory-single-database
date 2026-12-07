@@ -6,16 +6,16 @@
             <div class="col-lg-5">
                 <!-- Header -->
                 <div class="mb-4">
-                    <span class="about-subtitle faq-eyebrow color-yellow font-changa font-16 font-bold d-block mb-2 text-start m-0 z-3 position-relative">
+                    <span class="about-subtitle faq-eyebrow font-changa font-16 font-bold d-block mb-2 text-start m-0 z-3 position-relative">
                         {{$sessaoFaq->subtitle}}
                     </span>
 
-                    <h3 class="faq-title font-changa font-50 font-bold color-green mb-3">
+                    <h3 class="faq-title font-changa font-50 font-bold primary-color mb-3">
                         {{$sessaoFaq->title}}
                     </h3>
                 </div>
 
-                <div class="faq-text color-grey font-changa font-16 font-regular text-center text-lg-start">
+                <div class="faq-text font-changa font-16 font-regular text-muted text-center text-lg-start">
                     {!!$sessaoFaq->description!!}
                 </div>
 
@@ -45,7 +45,7 @@
                 @foreach ($faqs as $faq)     
                     <div class="accordion-item mb-2">
                         <h2 class="accordion-header">
-                        <button class="accordion-button collapsed font-changa font-16 font-regular"
+                        <button class="accordion-button collapsed font-changa font-16 font-semibold"
                             data-bs-toggle="collapse"
                             data-bs-target="#faq-{{$faq->id}}">
                             {{$faq->question}}
@@ -53,7 +53,7 @@
                         </h2>
                         <div id="faq-{{$faq->id}}" class="accordion-collapse collapse"
                         data-bs-parent="#faqAccordion">
-                            <div class="accordion-body font-changa font-16 font-regular">
+                            <div class="accordion-body font-changa font-15 font-regular">
                                 {!! $faq->answer !!}
                             </div>
                         </div>

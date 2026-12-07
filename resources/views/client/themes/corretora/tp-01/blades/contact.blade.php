@@ -8,8 +8,7 @@
                 @if (isset($contact))
                     <!-- Infos -->
                     <div class="col-12 col-lg-5">
-                        <span class="about-subtitle faq-eyebrow color-yellow font-changa font-16 font-bold d-block mb-2 text-end m-0 z-3 position-relative">Fale Conosco</span>
-                        <h2 class="faq-title font-changa font-50 font-bold color-green mt-2 mb-3">{{$contact->name_section}}</h2>
+                        <h2 class="faq-title font-changa font-50 font-bold primary-color mt-2 mb-3">{{$contact->name_section}}</h2>
                         <p class="faq-text color-grey font-changa font-16 font-regular text-center text-lg-start">
                             {{$contact->text}}
                         </p>
@@ -17,10 +16,10 @@
                         <ul class="list-unstyled">
                             <li class="d-flex mb-3">
                                 <div class="me-3 text-success fs-4">
-                                    <i class="bi bi-geo-alt-fill primary-color"></i>
+                                    <i class="bi bi-geo-alt-fill accent-color"></i>
                                 </div>
                                 <div>
-                                    <span class="color-green font-changa font-16 font-semibold">Endereço</span>
+                                    <span class="accent-color font-changa font-16 font-semibold">Endereço</span>
                                     <p class="color-grey font-changa font-16 font-regular col-12 col-lg-10">
                                         {{$contact->address_one}}
                                     </p>
@@ -29,20 +28,20 @@
         
                             <li class="d-flex mb-3">
                                 <div class="me-3 text-success fs-4">
-                                    <i class="bi bi-telephone-fill primary-color"></i>
+                                    <i class="bi bi-telephone-fill accent-color"></i>
                                 </div>
                                 <div>
-                                    <span class="color-green font-changa font-16 font-semibold">Telefone</span>
+                                    <span class="accent-color font-changa font-16 font-semibold">Telefone</span>
                                     <p class="color-grey font-changa font-16 font-regular">{{$contact->phone_one}}</p>
                                 </div>
                             </li>
         
                             <li class="d-flex">
                                 <div class="me-3 text-success fs-4">
-                                    <i class="bi bi-envelope-fill primary-color"></i>
+                                    <i class="bi bi-envelope-fill accent-color"></i>
                                 </div>
                                 <div>
-                                    <span class="color-green font-changa font-16 font-semibold">E-mail</span>
+                                    <span class="accent-color font-changa font-16 font-semibold">E-mail</span>
                                     <p class="color-grey font-changa font-16 font-regular">{{$contact->name_one}}</p>
                                 </div>
                             </li>
@@ -79,7 +78,7 @@
                                                 Aceito os termos descritos na Política de Privacidade
                                             </label>
                                         </div>
-                                        <button type="submit" class="bt-hover border font-changa font-15 bg-button-two color-button-two rounded-3 ms-auto py-2 px-4 hover-zoom">Enviar</button>
+                                        <button type="submit" class="bt-hover border font-changa font-15 bg-button-one color-button-one rounded-3 ms-auto py-2 px-4 hover-zoom">Enviar</button>
                                     </div>
                                 </div>
                             </form>

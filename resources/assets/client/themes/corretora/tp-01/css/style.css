@@ -231,7 +231,9 @@
     border-radius: 50rem;
     font-weight: 400;
 }
-
+.scroll-top:hover{
+    background: color-mix(in srgb, var(--accent-color) 50%, transparent) !important;
+}
 .property-img {
   height: 220px;
   object-fit: cover;
@@ -255,12 +257,11 @@
   height: 3.5rem;
   border-radius: 50%;
   background: rgba(245, 176, 65, 0.15);
-  color: #f5b041;
+  color: var(--primary-color);
   font-size: 1.6rem;
 }
 
 .list-unstyled li i {
-  color: #f5b041;
   margin-right: 0.5rem;
 }
 a {

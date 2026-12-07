@@ -5,7 +5,7 @@
                 {{$directionSection->subtitle}}
             </span>
 
-            <h3 class="about-title font-changa font-50 font-bold color-green mb-3 text-start">
+            <h3 class="about-title font-changa font-50 font-bold primary-color mb-3 text-start">
                 {{$directionSection->title}}
             </h3>
             <div class="row g-4 mt-4">
@@ -17,7 +17,7 @@
                                 <img class="w-100 h-100" src="{{asset('storage/' . $representative->path_image)}}" alt="{{$representative->title}}">
                             </div>
                             <div class="team-body text-center position-absolute col-11 z-3 bg-white bg-opacity-50 py-2 py-lg-3 px-1 px-lg-2">
-                                <h6 class="mb-0 font-changa font-medium font-18 color-green">{{$representative->title}}</h6>
+                                <h6 class="mb-0 font-changa font-medium font-18">{{$representative->title}}</h6>
                                 <small class="color-grey font-changa font-15 font-regular d-block mb-2">{{$representative->description}}</small>
                             </div>
                         </div>

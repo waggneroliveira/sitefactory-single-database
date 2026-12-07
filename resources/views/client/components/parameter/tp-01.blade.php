@@ -5,8 +5,8 @@
                 @foreach ($benefitTopics as $parametro)
                     <div class="col">
                         <div class="stat-item">
-                            <h3 class="stat-number font-changa font-bold font-44" data-target="{{ $parametro->number }}">0</h3>
-                            <p class="font-changa font-bold font-16 primary-color">{{ $parametro->title }}</p>
+                            <h3 class="stat-number font-changa font-bold font-44 accent-color" data-target="{{ $parametro->number }}">0</h3>
+                            <p class="font-changa font-bold font-16 text-dark">{{ $parametro->title }}</p>
                         </div>
                     </div>
                 @endforeach

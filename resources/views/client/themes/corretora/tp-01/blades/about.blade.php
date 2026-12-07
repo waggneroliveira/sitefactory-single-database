@@ -52,7 +52,7 @@
                                 Distribuição
                             </span>
 
-                            <h3 class="about-title font-changa font-50 font-bold color-green mb-3 position-relative">                            
+                            <h3 class="about-title font-changa font-50 font-bold primary-color mb-3 position-relative">                            
                                 {{$serviceLocation->title}}
                             </h3>
                         </div>

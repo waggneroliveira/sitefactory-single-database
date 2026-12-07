@@ -185,18 +185,6 @@
     footer .news_letter form .note {
         font-size: 14px;
     }
-    footer .news_letter form .form-group button {
-        position: absolute;
-        right: 5px;
-        top: 5px;
-        background: var(--bg-button-one);
-        color: var(--white);
-        width: 50px;
-        height: 50px;
-        border-radius: 10px;
-        font-size: 20px;
-        transition: .4s all;
-    }
 </style>
 
 <script>

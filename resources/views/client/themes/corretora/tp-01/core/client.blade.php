@@ -483,7 +483,7 @@
                 <div class="col-lg-4 mb-4 mb-0 text-start">
                     <div class="text-color-footer mb-3 position-relative d-inline-block font-changa font-16 font-bold map-footer">
                         Mapa do Site
-                        <span class="d-block bg-yellow mt-1" style="height:3px; width:40px;"></span>
+                        <span class="d-block bg-accent-color mt-1" style="height:3px; width:40px;"></span>
                     </div>
 
                     <div class="row">
@@ -604,7 +604,7 @@
         </div>
     </div>
 
-    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+    <a href="#" id="scroll-top" class="scroll-top bg-accent-color d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
     <script src="https://cdn.ckeditor.com/4.22.1/basic/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
