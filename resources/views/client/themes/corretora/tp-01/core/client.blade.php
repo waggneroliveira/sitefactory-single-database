@@ -355,57 +355,87 @@
                 </button>
 
                 <!-- Menu -->
-                <div class="collapse navbar-collapse" id="navbarSite">
+                <div class="collapse navbar-collapse align-items-baseline mt-4" id="navbarSite">
 
                     <ul class="navbar-nav mx-auto align-items-lg-center gap-1">
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('index') ? 'active' : '' }}" href="{{ route('index') }}">
+                            <a class="nav-link font-changa font-18 font-semibold font-header text-color-header font-md {{ request()->routeIs('index') ? 'active' : '' }}" href="{{ route('index') }}">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">
+                            <a class="nav-link font-changa font-18 font-semibold font-header text-color-header font-md {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">
                                 Quem Somos
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('imoveis', 'imovel.detail') ? 'active' : '' }}" href="{{ route('imoveis') }}">
+                            <a class="nav-link font-changa font-18 font-semibold font-header text-color-header font-md {{ request()->routeIs('imoveis', 'imovel.detail') ? 'active' : '' }}" href="{{ route('imoveis') }}">
                                 Imóveis
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header" href="#">
-                                Engenharia
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('blog', 'blogAll', 'blog-inner') ? 'active' : '' }}" href="{{ route('blogAll') }}">
-                                Blog
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white font-changa font-16 font-regular font-header {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
+                            <a class="nav-link font-changa font-18 font-semibold font-header text-color-header font-md {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
                                 Contato
                             </a>
                         </li>
 
                     </ul>
 
-                    <!-- Botões -->
-                    <div class="d-flex align-items-center gap-3">
-
-                        <a href="#" class="btn btn-outline-info rounded-pill px-4">
-                            Simule Aqui
-                        </a>
-
+                    <div class="d-flex flex-column col-auto col-lg-2 gap-2 justify-content-center align-items-center">
+                        @if ($tenantTheme->link_header)                        
+                            <!-- Botões -->
+                            <div class="col-12 col-lg-10 d-flex justify-content-center gap-2 align-items-center btn-header bg-button-one rounded-2 py-2 px-3 px-lg-3 hover-zoom">
+                                <a href="{{$tenantTheme->link_header}}" target="_blank" rel="noopener noreferrer" class="font-changa font-15 font-medium text-decoration-none color-button-one">
+                                    {{ $tenantTheme->btn_title_header }}
+                                </a>
+    
+                                <svg width="9" height="13" viewBox="0 0 9 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1.78794 12.474L8.02494 6.237L1.78794 0L0.02079 1.76715L4.46985 6.237L0 10.7069L1.78794 12.474Z" fill="var(--color-button-one)"/>
+                                </svg>
+    
+                            </div>
+                        @endif
+    
+                        <div class="links-uteis d-flex justify-content-between align-items-center col-12">
+                            <div class="condomino d-flex gap-2 justify-content-center align-items-center">
+                                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_5466_1401)">
+                                <path d="M8.43469 -0.0297852H4.32585C3.486 -0.0288552 2.80562 0.667763 2.80469 1.5276V3.17474C2.80469 3.43794 3.01272 3.65093 3.2698 3.65093C3.52689 3.65093 3.73492 3.43794 3.73492 3.17474V1.5276C3.73537 1.1937 3.99972 0.92306 4.32585 0.922596H8.43469C8.76082 0.923061 9.02516 1.1937 9.02562 1.5276V8.47236C9.02516 8.80625 8.76082 9.07689 8.43469 9.07736H4.32585C3.99972 9.07689 3.73537 8.80625 3.73492 8.47236V6.82522C3.73492 6.56201 3.52689 6.34902 3.2698 6.34902C3.01272 6.34902 2.80469 6.56201 2.80469 6.82522V8.47236C2.8056 9.3322 3.48601 10.0288 4.32585 10.0297H8.43469C9.27454 10.0288 9.95492 9.33219 9.95585 8.47236V1.5276C9.95494 0.667751 9.27452 -0.0288328 8.43469 -0.0297852Z" fill="#E9E9E9"/>
+                                <path d="M5.01211 5.83154C4.83042 6.01755 4.83042 6.31889 5.01211 6.50489C5.19379 6.69089 5.48813 6.6909 5.66981 6.50489L6.81079 5.33674C6.81261 5.33488 6.81397 5.33255 6.81579 5.33069C6.83532 5.31023 6.85304 5.28791 6.86848 5.26419C6.87665 5.25164 6.88211 5.23862 6.88892 5.2256H6.88937C6.90709 5.19723 6.91981 5.16561 6.92662 5.13212C6.93025 5.1191 6.93525 5.10655 6.93797 5.09306V5.09353C6.94978 5.03168 6.94978 4.96843 6.93797 4.90659C6.93525 4.8931 6.93025 4.88054 6.92662 4.86752V4.86799C6.9198 4.83451 6.90709 4.80288 6.88937 4.77452C6.88256 4.7615 6.87711 4.74801 6.86893 4.73592H6.86848C6.85304 4.7122 6.83532 4.68988 6.81579 4.66942C6.81397 4.66756 6.81261 4.66524 6.81079 4.66338L5.66981 3.49522C5.48812 3.30921 5.19378 3.30921 5.01211 3.49522C4.83043 3.68123 4.83042 3.98258 5.01211 4.16858L5.35913 4.52386H0.508085C0.251004 4.52386 0.0429688 4.73685 0.0429688 5.00005C0.0429688 5.26326 0.251004 5.47625 0.508085 5.47625H5.35913L5.01211 5.83154Z" fill="#E9E9E9"/>
+                                </g>
+                                <defs>
+                                <clipPath id="clip0_5466_1401">
+                                <rect width="10" height="10" fill="white"/>
+                                </clipPath>
+                                </defs>
+                                </svg>
+    
+                                <a href="http://" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">Condômino</a>
+                            </div>
+                            <div class="cadastro d-flex gap-2 justify-content-center align-items-center">
+                                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_5466_1384)">
+                                <path d="M5.48828 0C7.00589 0 8.23828 1.23239 8.23828 2.75C8.23828 4.26761 7.00589 5.5 5.48828 5.5C3.97067 5.5 2.73828 4.26761 2.73828 2.75C2.73828 1.23239 3.97067 0 5.48828 0ZM5.48828 0.785714C4.404 0.785714 3.524 1.66571 3.524 2.75C3.524 3.83429 4.404 4.71429 5.48828 4.71429C6.57257 4.71429 7.45257 3.83429 7.45257 2.75C7.45257 1.66571 6.57257 0.785714 5.48828 0.785714Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
+                                <path d="M10.1374 9.82144C10.1374 9.60439 10.3136 9.42819 10.5307 9.42819C10.7469 9.42819 10.9231 9.60439 10.9231 9.82144C10.9231 10.0947 10.8269 10.3611 10.649 10.5739C10.4268 10.8378 10.1 10.9901 9.75692 10.9901C7.83408 11.0003 3.15678 11.0003 1.23394 11.0003C0.885799 11.0003 0.555539 10.8463 0.331675 10.5799C0.107812 10.3143 0.0124847 9.96274 0.0720681 9.61971C0.0720681 9.61801 0.0729123 9.6163 0.0729123 9.6146C0.550431 7.05336 2.79673 5.10669 5.49416 5.10669C5.71121 5.10669 5.88741 5.28289 5.88741 5.49994C5.88741 5.71699 5.71121 5.89319 5.49416 5.89319C3.18232 5.89319 1.25607 7.56068 0.845799 9.7576C0.827072 9.87081 0.858571 9.98657 0.932624 10.0742C1.00753 10.1628 1.11732 10.2138 1.23394 10.2138C3.15508 10.2138 7.83068 10.2138 9.75267 10.2036H9.75438C9.86758 10.2036 9.97483 10.1543 10.0472 10.0674C10.1059 9.99849 10.1374 9.91082 10.1374 9.82144Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
+                                <path d="M6.99817 5.59387C7.90902 4.68302 9.38834 4.68302 10.2992 5.59387C11.21 6.50472 11.21 7.98405 10.2992 8.8949C9.38834 9.80575 7.90902 9.80575 6.99817 8.8949C6.08732 7.98405 6.08732 6.50472 6.99817 5.59387ZM7.5539 6.1496C6.94954 6.75396 6.94954 7.73481 7.5539 8.33917C8.15826 8.94352 9.13911 8.94353 9.74347 8.33917C10.3478 7.73481 10.3478 6.75396 9.74347 6.1496C9.13911 5.54524 8.15825 5.54524 7.5539 6.1496Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
+                                <path d="M9.34971 6.85127C9.56673 6.85127 9.74281 7.02734 9.74281 7.24436C9.74281 7.46138 9.56673 7.63745 9.34971 7.63745H7.94779C7.73077 7.63745 7.55469 7.46138 7.55469 7.24436C7.55469 7.02734 7.73077 6.85127 7.94779 6.85127H9.34971Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
+                                <path d="M9.04009 7.94541C9.04009 8.16243 8.86402 8.33851 8.647 8.33851C8.42998 8.33851 8.25391 8.16243 8.25391 7.94541V6.54349C8.25391 6.32647 8.42998 6.15039 8.647 6.15039C8.86402 6.15039 9.04009 6.32647 9.04009 6.54349V7.94541Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
+                                </g>
+                                <defs>
+                                <clipPath id="clip0_5466_1384">
+                                <rect width="11" height="11" fill="white"/>
+                                </clipPath>
+                                </defs>
+                                </svg>
+    
+                                <a href="http://" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">Cadastre-se</a>
+                            </div>
+                        </div>
                     </div>
-
                 </div>
 
             </div>

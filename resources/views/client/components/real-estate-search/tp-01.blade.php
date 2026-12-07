@@ -95,7 +95,7 @@
                 <a href="{{ route('imoveis') }}#imoveis" class="btn btn-outline-secondary px-4">
                     Limpar filtros
                 </a>
-                <button type="submit" class="btn btn-search rounded-3 py-2 px-4 font-changa font-15 font-semibold">
+                <button type="submit" class="btn-search bg-button-one rounded-2 color-button-one py-2 px-4 font-changa font-15 font-semibold">
                     Buscar imóveis <i class="bi bi-search ms-2" aria-hidden="true"></i>
                 </button>
             </div>

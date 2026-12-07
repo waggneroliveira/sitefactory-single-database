@@ -45,15 +45,15 @@
                                         {{-- Conteúdo --}}
                                         <div class="col-lg-4">
 
-                                            <span class="featured-banner__tag d-block font-changa font-15 font-semibold text-uppercase text-white mb-3">
+                                            <span class="featured-banner__tag d-block font-changa font-12 font-semibold text-uppercase text-white opacity-75 mb-1">
                                                 {{ $item->subtitle }}
                                             </span>
 
-                                            <h2 class="featured-banner__title font-changa font-24 font-semibold text-white">
+                                            <h2 class="featured-banner__title font-changa font-24 font-semibold text-white mb-3">
                                                 {{ $item->title }}
                                             </h2>
 
-                                            <div class="featured-banner__description font-changa font-15 font-regular text-white">
+                                            <div class="featured-banner__description font-changa font-15 font-regular text-white opacity-75">
                                                 {!! $item->text !!}
                                             </div>
 
@@ -174,7 +174,7 @@
         inset: 0;
         background: radial-gradient(
             circle at left,
-            var(--green-color),
+            var(--primary-color),
             transparent 45%
         );
         pointer-events: none;
@@ -197,15 +197,14 @@
     }
 
     .featured-banner__button {
-        display: inline-block;
-        background: var(--yellow-color);
-        color: var(--green-color);
+        background: var(--bg-button-one);
+        color: var(--color-button-one);
         border: none;
         transition: .3s ease;
     }
 
     .featured-banner__button:hover {
-        background: var(--green-color);
+        background: var(--primary-color);
         color: #fff;
     }
 

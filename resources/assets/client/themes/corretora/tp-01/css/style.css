@@ -14,7 +14,7 @@
 }
 
 .nav-link:hover{
-    color:var(--yellow-color)
+    color:var(--accent-color)
 }
 
 .navbar-nav .nav-link::after{
@@ -25,15 +25,15 @@
     bottom:.2rem;
     height:3px;
     border-radius:999px;
-    background:linear-gradient(90deg, transparent, var(--yellow-color) 18%, var(--yellow-color) 82%, transparent);
-    box-shadow:0 0 10px rgba(253,194,12,.45);
+    background:linear-gradient(90deg, transparent, var(--accent-color) 18%, var(--accent-color) 82%, transparent);
+    box-shadow:0 0 10px --accent-color;
     transform:scaleX(0);
     transform-origin:center;
     transition:transform .24s ease;
 }
 
 .navbar-nav .nav-link.active{
-    color:var(--yellow-color);
+    color:var(--accent-color);
 }
 
 .navbar-nav .nav-link.active::after{
@@ -59,7 +59,7 @@
     background: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0.65) 0%,
-        rgba(0, 0, 0, 0.35) 40%,
+        rgba(0, 0, 0, 0.35) 5%,
         rgba(0, 0, 0, 0.05) 100%
     );
     height: 100%;
@@ -238,9 +238,7 @@
   border-top-left-radius: calc(0.5rem - 1px);
   border-top-right-radius: calc(0.5rem - 1px);
 }
-.badge-featured {
-  background-color: #f5b041;
-}
+
 .btn-outline-dark{
     color: var(--yellow-color) !important;
     border-color: var(--yellow-color) !important;
@@ -395,11 +393,9 @@ a {
 }
 
 .progress-bar{
-    background:var(--green-color) !important;
+    background:var(--primary-color) !important;
 }
 .btn-search{
-    background: var(--yellow-color);
-    color: #10513D;
     border: 0;
     cursor: pointer;
     transition: filter .2s ease, box-shadow .2s ease;
@@ -407,10 +403,10 @@ a {
 .btn-search:hover,
 .btn-search:focus-visible{
     filter: brightness(.95);
-    box-shadow: 0 0 0 .2rem rgba(253,194,12,.25);
+    box-shadow: 0 0 0 .2rem bg-button-one;
 }
 .property-search__button button{
-    background-color: var(--yellow-color);
+    background-color: var(--bg-button-one);
     max-width: 160px;
 }
 .mt-negative{
