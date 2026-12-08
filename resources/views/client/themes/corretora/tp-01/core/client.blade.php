@@ -400,8 +400,10 @@
                             </div>
                         @endif
     
-                        <div class="links-uteis d-flex justify-content-between align-items-center col-12">
-                            <div class="condomino d-flex gap-2 justify-content-center align-items-center">
+                        @if ($tenantTheme->link_condomino || $tenantTheme->link_cadastro)
+                            <div class="links-uteis d-flex justify-content-between align-items-center col-12">
+                                @if ($tenantTheme->link_condomino)
+                                    <div class="condomino d-flex gap-2 justify-content-center align-items-center">
                                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g clip-path="url(#clip0_5466_1401)">
                                 <path d="M8.43469 -0.0297852H4.32585C3.486 -0.0288552 2.80562 0.667763 2.80469 1.5276V3.17474C2.80469 3.43794 3.01272 3.65093 3.2698 3.65093C3.52689 3.65093 3.73492 3.43794 3.73492 3.17474V1.5276C3.73537 1.1937 3.99972 0.92306 4.32585 0.922596H8.43469C8.76082 0.923061 9.02516 1.1937 9.02562 1.5276V8.47236C9.02516 8.80625 8.76082 9.07689 8.43469 9.07736H4.32585C3.99972 9.07689 3.73537 8.80625 3.73492 8.47236V6.82522C3.73492 6.56201 3.52689 6.34902 3.2698 6.34902C3.01272 6.34902 2.80469 6.56201 2.80469 6.82522V8.47236C2.8056 9.3322 3.48601 10.0288 4.32585 10.0297H8.43469C9.27454 10.0288 9.95492 9.33219 9.95585 8.47236V1.5276C9.95494 0.667751 9.27452 -0.0288328 8.43469 -0.0297852Z" fill="#E9E9E9"/>
@@ -414,9 +416,11 @@
                                 </defs>
                                 </svg>
     
-                                <a href="http://" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">Condômino</a>
-                            </div>
-                            <div class="cadastro d-flex gap-2 justify-content-center align-items-center">
+                                        <a href="{{ $tenantTheme->link_condomino }}" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">{{ $tenantTheme->name_condomino ?: 'Condômino' }}</a>
+                                    </div>
+                                @endif
+                                @if ($tenantTheme->link_cadastro)
+                                    <div class="cadastro d-flex gap-2 justify-content-center align-items-center">
                                 <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g clip-path="url(#clip0_5466_1384)">
                                 <path d="M5.48828 0C7.00589 0 8.23828 1.23239 8.23828 2.75C8.23828 4.26761 7.00589 5.5 5.48828 5.5C3.97067 5.5 2.73828 4.26761 2.73828 2.75C2.73828 1.23239 3.97067 0 5.48828 0ZM5.48828 0.785714C4.404 0.785714 3.524 1.66571 3.524 2.75C3.524 3.83429 4.404 4.71429 5.48828 4.71429C6.57257 4.71429 7.45257 3.83429 7.45257 2.75C7.45257 1.66571 6.57257 0.785714 5.48828 0.785714Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E9E9E9"/>
@@ -432,9 +436,11 @@
                                 </defs>
                                 </svg>
     
-                                <a href="http://" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">Cadastre-se</a>
+                                        <a href="{{ $tenantTheme->link_cadastro }}" class="font-changa font-12 font-regular font-header text-color-header text-decoration-none" target="_blank" rel="noopener noreferrer">{{ $tenantTheme->name_cadastro ?: 'Cadastre-se' }}</a>
+                                    </div>
+                                @endif
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
 

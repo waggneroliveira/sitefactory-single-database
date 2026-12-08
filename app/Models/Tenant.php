@@ -46,6 +46,10 @@ class Tenant extends BaseTenant
         'bg_scroll',
         'btn_title_header',
         'link_header',
+        'name_condomino',
+        'link_condomino',
+        'name_cadastro',
+        'link_cadastro',
 
         // Rodapé
         'privacy_policy',

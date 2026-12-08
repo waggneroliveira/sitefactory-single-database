@@ -192,6 +192,38 @@ HEADER
             <input type="text" name="link_header" class="form-control" value="{{ old('link_header', $tenant->link_header ?? '') }}">
         </div>
     </div>
+
+    <div class="col-12 col-lg-3">
+        <div class="mb-3">
+            <label class="form-label">Nome do link Condômino</label>
+            <input type="text" name="name_condomino" class="form-control @error('name_condomino') is-invalid @enderror" maxlength="100" value="{{ old('name_condomino', $tenant->name_condomino ?? '') }}">
+            @error('name_condomino') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-3">
+        <div class="mb-3">
+            <label class="form-label">Link Condômino</label>
+            <input type="url" name="link_condomino" class="form-control @error('link_condomino') is-invalid @enderror" maxlength="255" placeholder="https://" value="{{ old('link_condomino', $tenant->link_condomino ?? '') }}">
+            @error('link_condomino') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-3">
+        <div class="mb-3">
+            <label class="form-label">Nome do link Cadastre-se</label>
+            <input type="text" name="name_cadastro" class="form-control @error('name_cadastro') is-invalid @enderror" maxlength="100" value="{{ old('name_cadastro', $tenant->name_cadastro ?? '') }}">
+            @error('name_cadastro') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-3">
+        <div class="mb-3">
+            <label class="form-label">Link Cadastre-se</label>
+            <input type="url" name="link_cadastro" class="form-control @error('link_cadastro') is-invalid @enderror" maxlength="255" placeholder="https://" value="{{ old('link_cadastro', $tenant->link_cadastro ?? '') }}">
+            @error('link_cadastro') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+    </div>
 </div>
 
 {{-- ============================================================

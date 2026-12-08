@@ -67,6 +67,10 @@ class TenantController extends Controller
         $request->validate([
             'path_image_logo_header' => ['nullable','file','image','max:2048'],
             'path_image_logo_footer' => ['nullable','file','image','max:2048'],
+            'name_condomino' => ['nullable', 'string', 'max:100'],
+            'link_condomino' => ['nullable', 'url', 'max:255'],
+            'name_cadastro' => ['nullable', 'string', 'max:100'],
+            'link_cadastro' => ['nullable', 'url', 'max:255'],
         ]);
 
         $data = $request->except([
@@ -278,6 +282,10 @@ class TenantController extends Controller
         $request->validate([
             'path_image_logo_header' => ['nullable','file','image','max:2048'],
             'path_image_logo_footer' => ['nullable','file','image','max:2048'],
+            'name_condomino' => ['nullable', 'string', 'max:100'],
+            'link_condomino' => ['nullable', 'url', 'max:255'],
+            'name_cadastro' => ['nullable', 'string', 'max:100'],
+            'link_cadastro' => ['nullable', 'url', 'max:255'],
         ]);
 
         $data = $request->except([
