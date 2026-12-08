@@ -130,6 +130,9 @@
         |--------------------------------------------------------------------------
         */
         $homeModules = $pageModules['home'] ?? [];
+        $hasRealEstateModule = collect($pageModules)->contains(
+            fn ($modules) => is_array($modules) && in_array('realEstates', $modules, true)
+        );
 
     @endphp
 
@@ -785,6 +788,25 @@
         MULTIPAGE - PÁGINAS DINÂMICAS
     ============================================================ --}}
     @if ($layoutType === 'multipage')
+
+        @if ($hasRealEstateModule && ($isSuper || $user->can('imoveis.visualizar') || $user->can('usuario.tornar usuario master')))
+            <div class="mb-2">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary p-2">
+                        <i class="mdi mdi-home-city-outline fs-5"></i>
+                    </span>
+                    <h5 class="mb-0 fw-semibold">Imóveis</h5>
+                </div>
+
+                <div class="row g-2">
+                    @include('admin.components.dashboard-card', [
+                        'route' => route('admin.dashboard.realEstate.index'),
+                        'icon' => 'mdi-home-city-outline',
+                        'title' => 'Imóveis'
+                    ])
+                </div>
+            </div>
+        @endif
 
         {{-- ========================================================
             SOBRE NÓS
