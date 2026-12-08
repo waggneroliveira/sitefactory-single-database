@@ -17,6 +17,25 @@
         >
     </div>
 
+    <div class="col-lg-12 mb-3">
+        <label for="{{ $formId }}-page" class="form-label">Página de exibição</label>
+        <select
+            name="page"
+            id="{{ $formId }}-page"
+            class="form-select"
+            required
+        >
+            @foreach ($bannerInnerPages as $page => $label)
+                <option
+                    value="{{ $page }}"
+                    @selected(old('page', optional($bannerInner)->page ?? array_key_first($bannerInnerPages)) === $page)
+                >
+                    {{ $label }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
     <div class="col-12 mb-3">
         <label for="{{ $formId }}-description" class="form-label">Descrição</label>
         <input
@@ -25,7 +44,6 @@
             id="{{ $formId }}-description"
             class="form-control"
             value="{{ old('description', optional($bannerInner)->description) }}"
-            required
         >
     </div>
 

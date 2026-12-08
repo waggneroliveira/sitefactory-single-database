@@ -168,6 +168,7 @@ class RealEstateControllerTest extends TestCase
         Schema::create('banner_inners', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
+            $table->string('page')->default('sobre');
             $table->text('description')->nullable();
             $table->string('path_image')->nullable();
             $table->timestamps();
@@ -790,6 +791,21 @@ class RealEstateControllerTest extends TestCase
 
     public function test_public_property_search_filters_active_properties_by_keyword_tag_and_price(): void
     {
+        $aboutBannerId = DB::table('banner_inners')->insertGetId([
+            'title' => 'Sobre',
+            'page' => 'sobre',
+            'path_image' => 'about.jpg',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $propertyBannerId = DB::table('banner_inners')->insertGetId([
+            'title' => 'Empreendimento',
+            'page' => 'empreendimento',
+            'path_image' => 'property.jpg',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         $tagId = DB::table('tags')->insertGetId([
             'name' => 'Lançamento',
             'slug' => 'lancamento',
@@ -835,6 +851,8 @@ class RealEstateControllerTest extends TestCase
             $themeManager
         );
 
+        $this->assertSame($propertyBannerId, $data['bannerInner']->id);
+        $this->assertNotSame($aboutBannerId, $data['bannerInner']->id);
         $this->assertSame(1, $data['realEstates']->total());
         $this->assertSame('Residencial Horizonte', $data['realEstates']->first()->title);
         $this->assertSame('Lançamento', $data['realEstateTags']->first()->name);

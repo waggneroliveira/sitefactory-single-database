@@ -75,7 +75,7 @@ class RealEstatePageService
             'realEstates' => $query->paginate(12)->withQueryString(),
             'realEstateTags' => $this->getSearchTags(),
             'realEstateSection' => RealEstateSection::active()->first(),
-            'bannerInner' => BannerInner::first(),
+            'bannerInner' => BannerInner::where('page', 'empreendimento')->first(),
             'contact' => Contact::first(),
             'theme' => $theme,
             'themeData' => $themeData,

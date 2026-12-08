@@ -48,6 +48,7 @@
                                                             @includeIf("admin.templates.{$themeData->slug}.{$themeData->template_variation}.bannerInner.form", [
                                                                 'bannerInner' => null,
                                                                 'formId' => 'banner-inner-create',
+                                                                'bannerInnerPages' => $bannerInnerPages,
                                                             ])
                                                             <div class="d-flex justify-content-end gap-2">
                                                                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{{ __('dashboard.btn_cancel') }}</button>
@@ -67,6 +68,7 @@
                                             <tr>
                                                 <th>Imagem</th>
                                                 <th>Título</th>
+                                                <th>Página</th>
                                                 <th>Descrição</th>
                                                 <th class="text-end">Ações</th>
                                             </tr>
@@ -83,6 +85,7 @@
                                                         >
                                                     </td>
                                                     <td>{{ $bannerInner->title }}</td>
+                                                    <td>{{ \App\Models\BannerInner::PAGE_LABELS[$bannerInner->page] ?? $bannerInner->page }}</td>
                                                     <td>{{ \Illuminate\Support\Str::limit($bannerInner->description ?? '', 150) }}</td>
                                                     <td class="text-end">
                                                         @if (Auth::user()->hasRole('Super') || Auth::user()->can('usuario.tornar usuario master') || Auth::user()->can('banner interno.editar'))
@@ -109,6 +112,7 @@
                                                                                 @includeIf("admin.templates.{$themeData->slug}.{$themeData->template_variation}.bannerInner.form", [
                                                                                     'bannerInner' => $bannerInner,
                                                                                     'formId' => 'banner-inner-edit-'.$bannerInner->id,
+                                                                                    'bannerInnerPages' => $bannerInnerPages,
                                                                                 ])
                                                                                 <div class="d-flex justify-content-end gap-2">
                                                                                     <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{{ __('dashboard.btn_cancel') }}</button>
@@ -138,7 +142,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="4" class="text-center">Nenhum banner interno cadastrado.</td>
+                                                    <td colspan="5" class="text-center">Nenhum banner interno cadastrado.</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>

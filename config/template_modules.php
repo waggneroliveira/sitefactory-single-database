@@ -219,38 +219,25 @@ return [
             'tp-01' => [
                 'home' => [
                     'slides',
-                    'realEstates',
-                    'topics',
-                    'statute',
-                    'letsgo',
+                    'banner_inner',                    
                     'faq_session',
                     'faq',
-                    'testimonials',
-                    'services',
+                    'services', //vantagens
                     'partner',
                 ],
 
                 'about' => [
                     'banner_inner',
-                    'about', //parametro
-                    'benefits',
+                    'about', 
+                    'benefits', //parametro
                     'mission',
                     'representatives',
                     'videos',
                     'service_locations',
                 ],
 
-                'products' => [
-                    'banner_inner',
-                    'brands',
-                    'product_categories',
-                    'products',
-                ],
-
-                'blog' => [
-                    'banner_inner',
-                    'blog_categories',
-                    'blog',
+                'realEstates' => [
+                    'realEstates',
                 ],
 
                 'contact' => [
@@ -258,6 +245,11 @@ return [
                     'contact',
                     'contact_leads',
                     'download_leads',
+                ],
+
+                'imoveis' => [
+                    'banner_inner',
+                    'realEstates',
                 ],
 
             ],
@@ -281,14 +273,11 @@ return [
             'about' => 1,
             'benefits' => 5,
             'slides' => 3,
-            'topics' => 6,
             'testimonials' => 6,
             'faq' => 10,
             'services' => 4,
-            'blog_categories' => 1,
-            'blog' => 1,
             'videos' => 1,
-            'banner_inner' => 1,
+            'banner_inner' => 3,
         ],
 
     ],

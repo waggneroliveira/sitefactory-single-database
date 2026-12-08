@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class BannerInnerController extends Controller
@@ -21,12 +22,14 @@ class BannerInnerController extends Controller
         $theme = $themeManager;
         $themeData = $themeManager->theme();
         $bannerInnerLimit = $themeManager->getLimit('banner_inner', 0);
+        $bannerInnerPages = $this->availablePages($themeManager);
 
         return view('admin.blades.bannerInner.index', compact(
             'bannerInners',
             'themeData',
             'theme',
             'bannerInnerLimit',
+            'bannerInnerPages',
         ));
     }
 
@@ -35,6 +38,7 @@ class BannerInnerController extends Controller
         $this->authorizeAction('criar');
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'page' => ['required', 'string', Rule::in(array_keys($this->availablePages($themeManager)))],
             'description' => ['nullable', 'string'],
             'path_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
         ]);
@@ -63,6 +67,7 @@ class BannerInnerController extends Controller
         $this->authorizeAction('editar');
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'page' => ['required', 'string', Rule::in(array_keys($this->availablePages($themeManager)))],
             'description' => ['nullable', 'string'],
             'path_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
         ]);
@@ -139,5 +144,27 @@ class BannerInnerController extends Controller
             checkPermission('banner_inner', 'banner interno.'.$action, $settingTheme) === true,
             403
         );
+    }
+
+    private function availablePages(ThemeManager $themeManager): array
+    {
+        $pageMap = [
+            'about' => 'sobre',
+            'services' => 'servicos',
+            'products' => 'produtos',
+            'contact' => 'contato',
+            'imoveis' => 'empreendimento',
+        ];
+        $layout = $themeManager->layoutConfig();
+
+        return collect($pageMap)
+            ->filter(function (string $pageValue, string $pageKey) use ($layout, $themeManager) {
+                return in_array('banner_inner', $layout[$pageKey] ?? [], true)
+                    && app('view')->exists($themeManager->view($pageKey));
+            })
+            ->mapWithKeys(fn (string $pageValue) => [
+                $pageValue => BannerInner::PAGE_LABELS[$pageValue],
+            ])
+            ->all();
     }
 }

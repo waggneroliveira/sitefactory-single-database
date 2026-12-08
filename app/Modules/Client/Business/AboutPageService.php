@@ -71,7 +71,7 @@ class AboutPageService
             'abouts' => About::active()->get(),
             'topics' => Topic::active()->sorting()->get(),
             'benefitTopics' => BenefitTopic::active()->sorting()->get(),
-            'bannerInner' => BannerInner::first(),
+            'bannerInner' => BannerInner::where('page', 'sobre')->first(),
             'partners' => Partner::active()->sorting()->get(),
             'contact' => Contact::first(),
             'statute' => Statute::active()->first(),

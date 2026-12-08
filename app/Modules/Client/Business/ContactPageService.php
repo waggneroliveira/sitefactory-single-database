@@ -17,7 +17,7 @@ class ContactPageService
         
         return [
             'contact' => Contact::first(),
-            'bannerInner' => BannerInner::first(),
+            'bannerInner' => BannerInner::where('page', 'contato')->first(),
             'theme' => $theme,
             'themeData' => $themeData,
             'tenantTheme' => $tenantTheme,

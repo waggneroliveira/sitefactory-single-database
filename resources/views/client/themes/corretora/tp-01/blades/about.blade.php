@@ -1,7 +1,9 @@
 @extends($theme->core('client'))
 
 @section('content')
-    @includeIf('client.components.banner-inner.tp-01') 
+    @if ($bannerInner)
+        @include('client.components.banner-inner.tp-01')
+    @endif
 
     <div class="mt-5">
         @includeIf('client.components.about.tp-01') 

@@ -1,18 +1,15 @@
 @extends($theme->core('client'))
 @section('content')
-    @includeIf('client.components.banner-inner.tp-01') 
+    @if ($bannerInner)
+        @include('client.components.banner-inner.tp-01')
+    @endif
     
     <section class="contact mb-0 mt-4">
         <div class="container py-5">
             <div class="row">
                 @if (isset($contact))
                     <!-- Infos -->
-                    <div class="col-12 col-lg-5">
-                        <h2 class="faq-title font-changa font-50 font-bold primary-color mt-2 mb-3">{{$contact->name_section}}</h2>
-                        <p class="faq-text color-grey font-changa font-16 font-regular text-center text-lg-start">
-                            {{$contact->text}}
-                        </p>
-        
+                    <div class="col-12 col-lg-5">        
                         <ul class="list-unstyled">
                             <li class="d-flex mb-3">
                                 <div class="me-3 text-success fs-4">
@@ -51,8 +48,8 @@
                 
                 <div class="col-lg-7">
                     <!-- Formulário e Mapa -->
-                    <div class="row g-4 mt-4">
-                        <div class="col-12">
+                    <div class="row g-4 mt-4 mt-lg-0">
+                        <div class="col-12 m-0">
                             <form id="contactForm">
                                 @csrf
                                 <div class="row g-3">
