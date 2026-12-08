@@ -1,4 +1,92 @@
 @media (max-width: 991.98px) {
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    .hero {
+        margin-top: 0;
+    }
+
+    .hero-slide,
+    .hero-content {
+        height: auto;
+    }
+
+    .hero-slide {
+        min-height: 760px;
+    }
+
+    .hero-content {
+        min-height: 760px;
+        padding: 110px 0 70px;
+    }
+
+    .hero-content .vh {
+        min-height: 0;
+        row-gap: 28px;
+    }
+
+    .hero-content .col-lg-7,
+    .hero-content .col-lg-5 {
+        width: 100%;
+    }
+
+    .hero-content .col-lg-5 {
+        margin-top: 0 !important;
+        justify-content: center !important;
+    }
+
+    .hero-content .mt-150 {
+        margin-top: 0 !important;
+    }
+
+    .hero-content .card {
+        width: min(350px, 100%);
+        max-width: 350px;
+    }
+
+    .hero-title {
+        max-width: 100%;
+        font-size: clamp(2.25rem, 8vw, 3rem) !important;
+        line-height: 1.08;
+    }
+
+    .hero-actions {
+        flex-wrap: wrap;
+    }
+
+    .hero .swiper-pagination {
+        bottom: 18px !important;
+    }
+
+    .navbar-brand img {
+        height: 58px;
+        max-width: 150px;
+        object-fit: contain;
+    }
+
+    .navbar-collapse {
+        margin-top: 0.75rem !important;
+        padding: 1rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.97);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .navbar-nav {
+        width: 100%;
+    }
+
+    .navbar-nav .nav-link {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+    }
+
+    .mt-negative {
+        margin-top: -24px;
+    }
+
     .property-section .section-subtitle {
         max-width: 100%;
     }
@@ -8,7 +96,7 @@
         flex-direction:column;
     }
     .construction-progress .swiper{
-        height:350px;
+        height:350px !important;
     }
     .featured-banner__overlay{
         padding:35px;
@@ -36,7 +124,103 @@
 }
 
 @media (max-width: 767.98px) {
+    .hero-slide,
+    .hero-content {
+        min-height: 820px;
+    }
+
+    .hero-content {
+        padding: 96px 0 64px;
+    }
+
+    .hero-content .description {
+        display: block;
+        line-height: 1.55;
+    }
+
+    .hero-content .card {
+        max-width: 320px;
+    }
+
+    .hero-content .card-body {
+        padding: 1.25rem !important;
+    }
+
+    .property-search {
+        padding: 1rem !important;
+    }
+
+    .property-search .form-label {
+        margin-bottom: 0.35rem;
+    }
+
     .property-image-wrapper {
         height: 350px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hero-slide,
+    .hero-content {
+        min-height: 860px;
+    }
+
+    .hero-content {
+        padding: 88px 0 58px;
+    }
+
+    .hero-content .container {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .hero-title {
+        font-size: 2rem !important;
+    }
+
+    .hero-actions .color-button-one {
+        width: 100%;
+        text-align: center;
+    }
+
+    .hero-content .card {
+        max-width: 100%;
+    }
+
+    .hero-content .card h3 {
+        font-size: 1.15rem !important;
+    }
+
+    .hero-content .card p {
+        margin-bottom: 1rem !important;
+    }
+
+    .mt-negative {
+        margin-top: -18px;
+    }
+
+    .property-search .col-6 {
+        width: 100%;
+    }
+
+    .property-search .btn-search,
+    .property-search .btn-outline-secondary {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .hero-slide,
+    .hero-content {
+        min-height: 900px;
+    }
+
+    .hero-title {
+        font-size: 1.75rem !important;
+    }
+
+    .navbar-brand img {
+        max-width: 125px;
+        height: 52px;
     }
 }

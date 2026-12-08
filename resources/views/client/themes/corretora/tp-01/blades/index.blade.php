@@ -91,12 +91,6 @@
             </div>
         </section>
     @endif
-    <style>
-        .hero{
-            margin-top: -128px;
-        }
-    </style>
-
     @include('client.components.real-estate-search.tp-01', ['homeSearch' => true])
 
     <!-- IMÓVEIS EM DESTAQUE / DIVULGAÇÃO -->

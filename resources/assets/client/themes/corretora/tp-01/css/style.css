@@ -53,6 +53,7 @@
 .hero {
   position: relative;
   width: 100%;
+  margin-top: -128px;
 }
 .overflow {
     content: '';
@@ -354,7 +355,8 @@ a {
 
 
 .construction-progress .swiper{
-    height:530px !important;
+    height:430px !important;
+    border-radius: 90px 0;
 }
 
 .construction-progress .swiper-slide{
@@ -375,16 +377,16 @@ a {
 .construction-progress .swiper-button-next,
 .construction-progress .swiper-button-prev{
 
-    width:60px;
-    height:60px;
+    width:45px;
+    height:45px;
     border-radius:50%;
-    background:var(--yellow-color);
+    background:var(--bg-button-one);
     color:#fff;
 }
 
 .construction-progress .swiper-button-next::after,
 .construction-progress .swiper-button-prev::after{
-    font-size:24px;
+    font-size:16px;
     font-weight:bold;
 }
 
@@ -393,9 +395,6 @@ a {
     height: 20px;
 }
 
-.progress-bar{
-    background:var(--primary-color) !important;
-}
 .btn-search{
     border: 0;
     cursor: pointer;

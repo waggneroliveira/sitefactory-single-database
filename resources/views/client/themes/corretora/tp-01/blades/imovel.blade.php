@@ -52,96 +52,115 @@
         <div class="col-12">
             <!-- GALERIA -->
             @if ($propertyImages->isNotEmpty())
-            <section id="gallery" class="container-fluid p-0 col-12">
-               <div class="product-gallery p-0">
-                  
-                     <div class="custom-gallery-carousel position-relative">
-                        <div class="swiper gallery-top border rounded-2">
-                           <div class="swiper-wrapper">
-                                @foreach ($propertyImages as $image)
-                                    <div class="swiper-slide d-flex justify-content-center align-items-center">
-                                        <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" />
+                <section id="gallery" class="container-fluid p-0 col-12">
+                    <div class="product-gallery p-0">
+                        
+                            <div class="custom-gallery-carousel position-relative">
+                                <div class="swiper gallery-top border rounded-2">
+                                    <div class="swiper-wrapper">
+                                            @foreach ($propertyImages as $image)
+                                                <div class="swiper-slide d-flex justify-content-center align-items-center">
+                                                    <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" />
+                                                </div>
+                                            @endforeach
                                     </div>
-                                @endforeach
-                           </div>
-                        </div>
+                                </div>
 
-                        <!-- Fim das setas -->
-                        <div class="gap-1 container">
-                           <div class="swiper gallery-thumbs col-12 mt-4">
-                                 <div class="swiper-wrapper d-flex justify-content-center align-items-center">
-                                    @foreach ($propertyImages as $image)
-                                        <div class="swiper-slide thumbs-width">
-                                            <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" class="w-100 h-100 cover" />
+                                <!-- Fim das setas -->
+                                <div class="gap-1 container">
+                                    <div class="swiper gallery-thumbs col-12 mt-2">
+                                        <div class="swiper-wrapper d-flex justify-content-center align-items-center">
+                                            @foreach ($propertyImages as $image)
+                                                <div class="swiper-slide thumbs-width">
+                                                    <img src="{{ asset('storage/'.$image) }}" loading="lazy" alt="{{ $realEstate->title }}" class="w-100 h-100 cover" />
+                                                </div>
+                                            @endforeach
                                         </div>
-                                    @endforeach
-                                 </div>
-                           </div>
-                        </div>
-                        <!-- Setas de navegação do Swiper -->
-                        <div class="navigation-swiper">
-                           <div class="swiper-button-prev"></div>
-                           <div class="swiper-button-next"></div>
-                        </div>
-                     </div>
-               </div>
-            </section>
+                                    </div>
+                                </div>
+                                <!-- Setas de navegação do Swiper -->
+                                <div class="navigation-swiper">
+                                    <div class="swiper-button-prev"></div>
+                                    <div class="swiper-button-next"></div>
+                                </div>
+                            </div>
+                    </div>
+                </section>
             @endif
             <!-- INFO PRODUTO -->            
-            <div id="info-imovel" class="container col-lg-12"> {{-- {{ !$product->galleries->count() ? 'w-100' : '' }} --}}
+            <div id="info-imovel" class="container-fluid col-lg-12 position-relative pb-3 pb-lg-5"> {{-- {{ !$product->galleries->count() ? 'w-100' : '' }} --}}
+                <div class="position-absolute start-0" style="top: -160px;">
+                    <svg width="218" height="600" viewBox="0 0 218 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M127.452 0C27.4517 140 7.45169 270 77.4517 400C117.452 470 127.452 520 87.4517 560C47.4517 520 77.4517 400 27.4517 300C-22.5483 200 -12.5483 90 127.452 0Z" fill="url(#paint0_linear_5971_623)"/>
+                    <path d="M217.45 40C147.45 160 137.45 280 187.45 390C227.45 470 217.45 550 137.45 600C177.45 550 177.45 440 137.45 340C97.4504 240 107.45 130 217.45 40Z" fill="url(#paint1_linear_5971_623)"/>
+                    <defs>
+                    <linearGradient id="paint0_linear_5971_623" x1="0" y1="0" x2="242.35" y2="55.157" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#041633" stop-opacity="0.12"/>
+                    <stop offset="1" stop-color="#041633" stop-opacity="0.02"/>
+                    </linearGradient>
+                    <linearGradient id="paint1_linear_5971_623" x1="115.955" y1="40" x2="312.49" y2="75.6203" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0097A7" stop-opacity="0.14"/>
+                    <stop offset="1" stop-color="#0097A7" stop-opacity="0.01"/>
+                    </linearGradient>
+                    </defs>
+                    </svg>
 
-                <h2 class="font-mobi font-changa text-center font-40 font-semibold color-green mt-3">{{ $realEstate->title }}</h2>
-                <div class="color-grey text-center font-changa font-15 font-regular">
-                    @if (filled($realEstate->description))
-                        {!! $realEstate->description !!}
-                    @endif
                 </div>
 
-                <div class="mt-2 text-center">
-                    @if ($realEstate->tag)
-                        <span class="font-changa font-12 bg-yellow py-1 px-2 rounded-0 font-semibold">{{ $realEstate->tag->name }}</span>
-                    @endif
-                </div>
-            
-                <!-- TAMANHOS -->
-                <div class="mb-3">
-                    <div class="d-block m-auto mt-3">
-                        <div>
-                            <ul class="list-unstyled d-flex justify-content-center gap-3 m-0">
-                                @if (count($features))
-                                    @foreach ($features as $feature)
-                                        <li class="d-flex align-items-center mb-2">
-                                            @if (!empty($feature['icon']))
-                                                <i class="mdi color-button-one {{ $feature['icon'] }} me-2"></i>
-                                            @endif
-                                            @if (!empty($feature['quantity']))
-                                                <span class="me-1">{{ $feature['quantity'] }}</span>
-                                            @endif
-                                            <span>{{ $feature['name'] ?? '' }}</span>
-                                        </li>
-                                    @endforeach
-                                @endif
-                            </ul>
-                        </div>
-
-                        <div class="w-100 text-center mt-4 align-items-center">
-                            
-                            <a href="#interest-form" class="bg-button-one border text-decoration-none color-button-one border-white px-5 py-3 rounded-3 font-changa font-16 font-semibold">
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11.6741 10.0755C11.5016 9.96226 11.3291 9.90566 11.1565 10.1321L10.4665 11.0377C10.2939 11.1509 10.1789 11.2075 9.94888 11.0943C9.08626 10.6415 7.87859 10.1321 6.84345 8.43396C6.78594 8.20755 6.90096 8.09434 7.01597 7.98113L7.53355 7.18868C7.64856 7.07547 7.59105 6.96226 7.53355 6.84906L6.84345 5.20755C6.67093 4.75472 6.4984 4.81132 6.32588 4.81132H5.86581C5.7508 4.81132 5.52077 4.86792 5.29073 5.09434C4.02556 6.33962 4.54313 8.09434 5.46326 9.22642C5.63578 9.45283 6.78594 11.4906 9.25879 12.566C11.099 13.3585 11.5016 13.2453 12.0192 13.1321C12.6518 13.0755 13.2843 12.566 13.5719 12.0566C13.6294 11.8868 13.9169 11.1509 13.6869 11.0377M9.14377 16.3585C6.78594 16.3585 5.00319 15.1132 5.00319 15.1132L2.1853 15.8491L2.8754 13.1321C2.8754 13.1321 1.72524 11.3774 1.72524 9.16981C1.72524 5.09434 5.11821 1.69811 9.31629 1.69811C13.2268 1.69811 16.5623 4.69811 16.5623 8.88679C16.5623 12.9623 13.2268 16.3019 9.14377 16.3585ZM0 18L4.77316 16.6981C6.15555 17.3947 7.69626 17.7309 9.24823 17.6747C10.8002 17.6184 12.3116 17.1715 13.6382 16.3768C14.9648 15.582 16.0622 14.4658 16.8259 13.1347C17.5895 11.8037 17.9937 10.3022 18 8.77359C18 3.90566 14.0895 0 9.14377 0C7.55639 0.00399723 5.99777 0.417245 4.62313 1.19859C3.24848 1.97993 2.10579 3.10211 1.30885 4.45336C0.511907 5.80461 0.0885224 7.33778 0.0808596 8.9002C0.0731969 10.4626 0.481524 11.9997 1.26518 13.3585" fill="var(--color-button-one)"></path>
-                                </svg>
-                                Tenho interesse!
-                            </a>
-                        </div>
+                <div class="container">
+                    <h2 class="font-mobi font-changa text-center font-40 font-semibold color-green mt-3">{{ $realEstate->title }}</h2>
+                    <div class="color-grey text-center font-changa font-15 font-regular col-12 col-lg-8 m-auto">
+                        @if (filled($realEstate->description))
+                            {!! $realEstate->description !!}
+                        @endif
                     </div>
-                </div>                
+    
+                    <div class="mt-2 text-center">
+                        @if ($realEstate->tag)
+                            <span class="font-changa font-12 bg-yellow py-1 px-2 rounded-0 font-semibold">{{ $realEstate->tag->name }}</span>
+                        @endif
+                    </div>
+                
+                    <!-- TAMANHOS -->
+                    <div class="mb-3">
+                        <div class="d-block m-auto mt-3">
+                            <div>
+                                <ul class="list-unstyled d-flex justify-content-center gap-3 m-0">
+                                    @if (count($features))
+                                        @foreach ($features as $feature)
+                                            <li class="d-flex align-items-center mb-2">
+                                                @if (!empty($feature['icon']))
+                                                    <i class="mdi accent-color {{ $feature['icon'] }} me-2"></i>
+                                                @endif
+                                                @if (!empty($feature['quantity']))
+                                                    <span class="me-1">{{ $feature['quantity'] }}</span>
+                                                @endif
+                                                <span>{{ $feature['name'] ?? '' }}</span>
+                                            </li>
+                                        @endforeach
+                                    @endif
+                                </ul>
+                            </div>
+    
+                            <div class="w-100 text-center mt-4 align-items-center">
+                                
+                                <a href="#interest-form" class="bg-button-one border text-decoration-none color-button-one border-white px-5 py-3 rounded-3 font-changa font-16 font-semibold">
+                                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11.6741 10.0755C11.5016 9.96226 11.3291 9.90566 11.1565 10.1321L10.4665 11.0377C10.2939 11.1509 10.1789 11.2075 9.94888 11.0943C9.08626 10.6415 7.87859 10.1321 6.84345 8.43396C6.78594 8.20755 6.90096 8.09434 7.01597 7.98113L7.53355 7.18868C7.64856 7.07547 7.59105 6.96226 7.53355 6.84906L6.84345 5.20755C6.67093 4.75472 6.4984 4.81132 6.32588 4.81132H5.86581C5.7508 4.81132 5.52077 4.86792 5.29073 5.09434C4.02556 6.33962 4.54313 8.09434 5.46326 9.22642C5.63578 9.45283 6.78594 11.4906 9.25879 12.566C11.099 13.3585 11.5016 13.2453 12.0192 13.1321C12.6518 13.0755 13.2843 12.566 13.5719 12.0566C13.6294 11.8868 13.9169 11.1509 13.6869 11.0377M9.14377 16.3585C6.78594 16.3585 5.00319 15.1132 5.00319 15.1132L2.1853 15.8491L2.8754 13.1321C2.8754 13.1321 1.72524 11.3774 1.72524 9.16981C1.72524 5.09434 5.11821 1.69811 9.31629 1.69811C13.2268 1.69811 16.5623 4.69811 16.5623 8.88679C16.5623 12.9623 13.2268 16.3019 9.14377 16.3585ZM0 18L4.77316 16.6981C6.15555 17.3947 7.69626 17.7309 9.24823 17.6747C10.8002 17.6184 12.3116 17.1715 13.6382 16.3768C14.9648 15.582 16.0622 14.4658 16.8259 13.1347C17.5895 11.8037 17.9937 10.3022 18 8.77359C18 3.90566 14.0895 0 9.14377 0C7.55639 0.00399723 5.99777 0.417245 4.62313 1.19859C3.24848 1.97993 2.10579 3.10211 1.30885 4.45336C0.511907 5.80461 0.0885224 7.33778 0.0808596 8.9002C0.0731969 10.4626 0.481524 11.9997 1.26518 13.3585" fill="var(--color-button-one)"></path>
+                                    </svg>
+                                    Tenho interesse!
+                                </a>
+                            </div>
+                        </div>
+                    </div>                
+                </div>
             </div>
 
             @if (filled($realEstate->about_title) || filled($realEstate->about_text))
-                <section class="container-fluid my-5 px-0">
+                <section class="container-fluid my-5 px-3 px-lg-0">
                     <div class="d-flex align-items-center flex-wrap">
                         @if ($realEstate->about_path_image)
-                            <div class="col-lg-4">
+                            <div class="col-lg-4 mb-3 mb-lg-0">
                                 <img src="{{ asset('storage/'.$realEstate->about_path_image) }}" class="img-fluid rounded-0" alt="{{ $realEstate->about_title ?: $realEstate->title }}" loading="lazy">
                             </div>
                         @endif
@@ -161,7 +180,7 @@
             @endif
 
             @if (filled($realEstate->reason_title) || filled($realEstate->reason_text))
-                <section class="container-fluid my-5 ps-2 ps-lg-5 pe-2 pe-lg-0">
+                <section class="container-fluid my-5 px-3 ps-lg-5 pe-lg-0">
                     <div class="d-flex align-items-center flex-wrap">
                         <div class="{{ $realEstate->reason_path_image ? 'col-lg-8' : 'col-12' }}">
                             @if (filled($realEstate->reason_subtitle))
@@ -176,7 +195,7 @@
                             @endif
                         </div>
                         @if ($realEstate->reason_path_image)
-                            <div class="col-lg-4">
+                            <div class="col-lg-4 mt-3 mt-lg-0">
                                 <img src="{{ asset('storage/'.$realEstate->reason_path_image) }}" class="img-fluid rounded-0" alt="{{ $realEstate->reason_title ?: $realEstate->title }}" loading="lazy">
                             </div>
                         @endif
@@ -226,12 +245,12 @@
             }
             </style>
 
-            <section class="construction-progress py-0 mt-5">
-                <div class="container-fluid px-0">
-                    <div class="row g-0">
+            <section class="construction-progress py-0 mt-5 position-relative overflow-hidden">
+                <div class="container-fluid px-0 bg-secondary-color">
+                    <div class="row g-0 container m-auto py-5 justify-content-center justify-content-lg-between">
                         @if ($hasConstructionMedia)
-                            <div class="col-lg-6">
-                                <div class="swiper obraSwiper h-100">
+                            <div class="m-auto col-11 col-lg-5 position-relative">
+                                <div class="swiper obraSwiper h-100 col-12">
                                     <div class="swiper-wrapper">
                                         @foreach ($constructionMedia as $media)
                                             @if ($media->type === 'image' && $media->file)
@@ -259,26 +278,36 @@
                                     <div class="swiper-button-next {{ $hasMultipleConstructionMedia ? '' : 'd-none' }}"></div>
                                     <div class="swiper-pagination {{ $hasMultipleConstructionMedia ? '' : 'd-none' }}"></div>
                                 </div>
+                                <a href="" class="pos-but bg-button-two color-button-two rounded-2 font-15 font-semibold text-decoration-none py-2 px-3">Quero investir <i class="bi bi-arrow-right"></i></a>
                             </div>
                         @endif
+                        <style>
+                            .pos-but{
+                                position: absolute;
+                                left: 50%;
+                                bottom: -15px;
+                                transform: translateX(-50%);
+                                z-index: 8;
+                            }
+                        </style>
                         <!-- PROGRESSO -->
-                        <div class="{{ $hasConstructionMedia ? 'col-lg-6' : 'col-12' }} bg-yellow">
-                            <div class="p-4 h-100 d-flex flex-column justify-content-center">
-                                <h2 class="font-changa font-28 font-bold text-center mb-2 text-white">
+                        <div class="mt-5 mt-lg-0 {{ $hasConstructionMedia ? 'col-lg-6' : 'col-12' }}">
+                            <div class="px-4 py-0 h-100 d-flex flex-column justify-content-center align-items-start">
+                                <h2 class="font-changa font-28 font-bold text-center mb-0 primary-color">
                                     {{ $construction?->title ?: 'Avanço da Obra' }}
                                 </h2>
-                                <small class="text-center text-white mb-4">
+                                <small class="text-center primary-color mb-4 font-18">
                                     {{ $construction?->reference_month ?: 'Setembro • 2025' }}
                                 </small>
                                 @if ($hasConstructionProgress)
                                     @foreach ($constructionSteps as $step)
-                                        <div class="row align-items-center mb-3">
-                                            <div class="col-4 font-changa font-16 font-bold text-white">
+                                        <div class="row align-items-center my-1 col-12">
+                                            <div class="col-12 col-lg-4 font-changa font-18 font-bold text-white">
                                                 {{ $step->name }}
                                             </div>
-                                            <div class="col-6">
-                                                <div class="progress rounded-pill">
-                                                    <div class="progress-bar bg-dark" style="width: {{ min(max((int) $step->progress, 0), 100) }}%"></div>
+                                            <div class="col-12 col-lg-6">
+                                                <div class="progress rounded-1">
+                                                    <div class="progress-bar bg-primary-color" style="width: {{ min(max((int) $step->progress, 0), 100) }}%"></div>
                                                 </div>
                                             </div>
                                             <div class="col-auto font-changa font-16 font-bold text-white">
@@ -286,14 +315,14 @@
                                             </div>
                                         </div>
                                     @endforeach
-                                    <hr class="my-3">
-                                    <div class="row align-items-center">
-                                        <div class="col-4 font-changa font-18 font-bold text-white">
+                                    <hr class="border-light opacity-25 my-4 border-color-footer w-100">
+                                    <div class="row align-items-center col-12">
+                                        <div class="col-12 col-lg-4 font-changa font-20 font-bold text-white">
                                             Avanço geral
-                                        </div>
-                                        <div class="col-6">
-                                            <div class="progress rounded-pill">
-                                                <div class="progress-bar bg-danger" style="width: {{ min(max($construction->calculated_overall_progress, 0), 100) }}%"></div>
+                                        </div>                                        
+                                        <div class="col-12 col-lg-6">
+                                            <div class="progress rounded-1">
+                                                <div class="progress-bar bg-primary-color" style="width: {{ min(max($construction->calculated_overall_progress, 0), 100) }}%"></div>
                                             </div>
                                         </div>
                                         <div class="col-auto font-changa font-16 font-bold text-white fs-5">
@@ -306,33 +335,72 @@
                         </div>
                     </div>
                 </div>
+                <div class="position-absolute end-0 bottom-0">
+                    <svg width="320" height="581" viewBox="0 0 320 581" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M320 0C90 67.7833 -30 261.45 50 416.383C110 532.583 40 581 0 581H320V0Z" fill="url(#paint0_linear_5547_1217)"/>
+                    <path d="M320 106.517C150 164.617 60 319.55 110 455.117C150 551.95 110 581 90 581H320V106.517Z" fill="url(#paint1_linear_5547_1217)"/>
+                    <path d="M319.999 222.717C199.999 261.45 139.999 367.967 179.999 474.483C209.999 542.267 189.999 581 169.999 581H319.999V222.717Z" fill="#041633" fill-opacity="0.03"/>
+                    <defs>
+                    <linearGradient id="paint0_linear_5547_1217" x1="0" y1="0" x2="491.041" y2="270.453" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#041633" stop-opacity="0.12"/>
+                    <stop offset="1" stop-color="#041633" stop-opacity="0.02"/>
+                    </linearGradient>
+                    <linearGradient id="paint1_linear_5547_1217" x1="90" y1="106.517" x2="462.478" y2="287.071" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0097A7" stop-opacity="0.14"/>
+                    <stop offset="1" stop-color="#0097A7" stop-opacity="0.01"/>
+                    </linearGradient>
+                    </defs>
+                    </svg>
+                </div>
+
             </section>
 
             @if ($floorPlans->isNotEmpty())
-                <section id="floor-plan" class="container col-12 my-5">
-                    <h2 class="font-mobi font-changa text-center font-48 font-semibold color-green">Planta baixa</h2>
-
-                    <div class="galery-content mt-5">
-                        <div class="swiper gallery-planta-baixa rounded-2">
-                            <div class="swiper-wrapper">
-                                @foreach ($floorPlans as $floorPlan)
-                                    <div class="swiper-slide d-flex justify-content-center align-items-center">
-                                        <img
-                                            src="{{ asset('storage/'.$floorPlan->file) }}"
-                                            loading="lazy"
-                                            alt="Planta baixa do imóvel {{ $realEstate->title }}"
-                                            style="width: auto; max-width: 100%; max-height: 600px; object-fit: contain;">
-                                    </div>
-                                @endforeach
-                            </div>
-                            @if ($floorPlans->count() > 1)
-                                <div class="imovel-navigation-swiper">
-                                    <div class="swiper-button-prev"></div>
-                                    <div class="swiper-button-next"></div>
+                <section id="floor-plan" class="container-fluid px-0 col-12 mt-5 position-relative">
+                    <div class="container">
+                        <h2 class="font-mobi font-changa text-center font-48 font-semibold color-green">Planta baixa</h2>
+    
+                        <div class="galery-content mt-5">
+                            <div class="swiper gallery-planta-baixa rounded-2">
+                                <div class="swiper-wrapper">
+                                    @foreach ($floorPlans as $floorPlan)
+                                        <div class="swiper-slide d-flex justify-content-center align-items-center">
+                                            <img
+                                                src="{{ asset('storage/'.$floorPlan->file) }}"
+                                                loading="lazy"
+                                                alt="Planta baixa do imóvel {{ $realEstate->title }}"
+                                                style="width: auto; max-width: 100%; max-height: 600px; object-fit: contain;">
+                                        </div>
+                                    @endforeach
                                 </div>
-                            @endif
+                                @if ($floorPlans->count() > 1)
+                                    <div class="imovel-navigation-swiper">
+                                        <div class="swiper-button-prev"></div>
+                                        <div class="swiper-button-next"></div>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
                     </div>
+
+                    <div class="position-relative">
+                        <svg width="1680" height="200" viewBox="0 0 1680 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 132.785C362.5 -7.51613 776.786 200 1139.29 52.6129C1294.64 -27.5591 1398.21 2.50538 1680 22.5484V200H0V132.785Z" fill="url(#paint0_linear_5547_1309)"/>
+                        <path d="M0 172.815C414.286 42.4154 828.571 253.062 1191.07 102.6C1325.71 52.4462 1398.21 72.5077 1680 82.5385V200H0V172.815Z" fill="url(#paint1_linear_5547_1309)"/>
+                        <defs>
+                        <linearGradient id="paint0_linear_5547_1309" x1="0" y1="116.5" x2="1680" y2="116.5" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#041633" stop-opacity="0.08"/>
+                        <stop offset="0.5" stop-color="#0097A7" stop-opacity="0.09"/>
+                        <stop offset="1" stop-color="#041633" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="paint1_linear_5547_1309" x1="0" y1="70" x2="36.1896" y2="391.932" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#0097A7" stop-opacity="0.14"/>
+                        <stop offset="1" stop-color="#0097A7" stop-opacity="0.01"/>
+                        </linearGradient>
+                        </defs>
+                        </svg>
+                    </div>
+
                 </section>
             @endif
         </div>
@@ -497,7 +565,7 @@
                                     <div class="col-12 mt-4">
                                         <button
                                             type="submit"
-                                            class="btn btn-lg rounded-pill px-5 py-3 bg-button-one text-white font-changa font-15 w-100 w-md-auto">
+                                            class="rounded-pill px-3 px-lg-5 py-3 text-center bg-button-one color-button-one font-changa font-15 w-100 w-md-auto hover-zom">
                                             {{ $contactSection?->button_text ?: 'Tenho interesse no empreendimento' }}
                                             <i class="mdi mdi-arrow-right ms-2"></i>
                                         </button>
@@ -520,6 +588,21 @@
         </section>
 
         <style>
+            button {
+                appearance: none;
+                -webkit-appearance: none;
+                background: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                font: inherit;
+                color: inherit;
+                line-height: normal;
+                text-align: inherit;
+                text-decoration: none;
+                cursor: pointer;
+                box-sizing: border-box;
+            }
             .interest-section {
                 overflow: hidden;
             }
@@ -587,6 +670,15 @@
             .interest-content .form-label {
                 margin-bottom: 8px;
             }
+            .navigation-swiper{
+                top: -50%;
+                position: absolute;
+                left: 0;
+                width: 100%;
+                transform: translateY(40%);
+                z-index: 1;
+                height: 100%;
+            }
 
             @media(max-width: 991px) {
                 .interest-content {
@@ -595,6 +687,12 @@
             }
 
             @media(max-width: 576px) {
+                .navigation-swiper {
+                    transform: translateY(30%);
+                }
+                .gallery-top .swiper-slide{
+                    height: 200px;
+                }
                 .interest-content {
                     padding: 35px 22px !important;
                 }
