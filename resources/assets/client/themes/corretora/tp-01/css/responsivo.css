@@ -163,13 +163,14 @@
 }
 
 @media (max-width: 575.98px) {
+
     .hero-slide,
     .hero-content {
-        min-height: 860px;
+        min-height: 640px;
     }
 
     .hero-content {
-        padding: 88px 0 58px;
+        padding: 0;
     }
 
     .hero-content .container {

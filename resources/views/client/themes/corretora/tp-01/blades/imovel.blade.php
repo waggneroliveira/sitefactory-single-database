@@ -701,6 +701,11 @@
                     font-size: 30px;
                 }
             }
+             @media (max-width: 575.98px) {
+                .maps iframe{
+                    height: 280px !important
+                }
+             }
         </style>
 
     </div>

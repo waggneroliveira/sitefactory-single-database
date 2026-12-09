@@ -4,7 +4,7 @@
         <div class="container">
             <div class="mvw-cards row justify-content-center flex-wrap">
                 @foreach ($reports as $report)                    
-                    <div class="col-12 col-lg-4 mvw-card d-flex justify-content-center align-items-start active" data-bg="{{asset('storage/' . $report->path_image)}}">
+                    <div class="col-12 col-lg-4 mb-4 mb-lg-0 mvw-card d-flex justify-content-center align-items-start active" data-bg="{{asset('storage/' . $report->path_image)}}">
                         @if ($report->path_file <> null)                            
                             <div class="icon rounded-circle bg-white d-flex justify-content-center align-items-center">
                                 <img src="{{asset('storage/' . $report->path_file)}}" alt="{{$report->title}}">
@@ -63,5 +63,23 @@
     .mvw-card  .icon{
         width: 67px;
         height: 67px;
+    }
+    @media (max-width: 575.98px) {
+        .mvw-card .icon {
+            width: 50px;
+            height: 50px;
+        }
+        .mvw-cards .description .font-mobi{
+            font-size: 1rem;
+        }
+        .mvw-section {
+            min-height: 480px;
+        }
+        .video-section .video-container{
+            height: 215px;
+        }
+        .team-section .team-card{
+            height: 260px;
+        }
     }
 </style>

@@ -22,7 +22,7 @@
     
     @if (isset($serviceLocation))
         <section id="coverage-section" class="coverage-section py-5 position-relative">
-            <svg class="position-absolute end-0 top-0" width="271" height="696" viewBox="0 0 271 696" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="position-absolute end-0 top-0 d-none d-lg-block" width="271" height="696" viewBox="0 0 271 696" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M146 0C31.4468 160.75 8.53615 310.018 88.7234 459.286C134.545 539.661 146 597.071 100.179 643C54.3574 597.071 88.7234 459.286 31.4468 344.464C-25.8298 229.643 -14.3745 103.339 146 0Z" fill="url(#paint0_linear_5810_623)"/>
             <path d="M285 53C204.996 190.786 193.567 328.571 250.713 454.875C296.429 546.732 285 638.589 193.567 696C239.284 638.589 239.284 512.286 193.567 397.464C147.851 282.643 159.28 156.339 285 53Z" fill="url(#paint1_linear_5810_623)"/>
             <defs>
