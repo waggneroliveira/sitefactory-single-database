@@ -562,6 +562,7 @@ return [
                     'faq',
                     'testimonials',
                     'about', 
+                    'product_gallery',
                     'benefits',//parametro
                     'videos',
                     'contact',
