@@ -65,12 +65,15 @@
         max-width: 150px;
         object-fit: contain;
     }
+    header.bg-transparent{
+        background-color: var(--primary-color) !important;
+    }
 
     .navbar-collapse {
         margin-top: 0.75rem !important;
         padding: 1rem;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.97);
+        background: var(--primary-color);
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
     }
 
